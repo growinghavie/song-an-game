@@ -1,42 +1,51 @@
-# Một năm đi làm – game demo Bảo hiểm sức khỏe Song An
+# Một năm đi làm — game Song An
 
-Game nhập vai 3D đồ họa retro cho môn Brand Management (UEH): người chơi là nhân viên Marketing, sống qua 12 tháng biến cố và tự thấy giá trị của BHYT và Song An qua từng hóa đơn viện phí.
+Game nhập vai 3D (three.js r128) mô phỏng 12 tháng đi làm của nhân viên Marketing, demo cho bảo hiểm sức khỏe Song An
 
 ## Chạy thử
 
-- Mở thẳng file `index.html` bằng Chrome hoặc Edge (cần internet để tải three.js và font)
-- Hoặc chạy server tĩnh: `python3 -m http.server 8000` rồi mở http://localhost:8000
+- Bản build: mở `index.html` ở thư mục gốc (một file duy nhất, có thể gửi đi hoặc publish)
+- Bản dev: mở `src/index.html` trực tiếp trong trình duyệt, sửa file nào thấy ngay file đó
+
+## Build
+
+```bash
+python3 build.py
+```
+
+- Sinh `src/js/data/game-data.js` từ `data/song-an-game-data.json`
+- Gộp toàn bộ CSS và JS trong `src/` vào `index.html`
 
 ## Cấu trúc
 
-| File | Vai trò |
-|---|---|
-| `index.html` | Bản đã build, chạy được ngay |
-| `src/game.tpl.html` | Mã nguồn: giao diện, luật chơi, thế giới 3D (three.js r128) |
-| `data/song-an-game-data.json` | Nội dung: 12 tháng biến cố, hóa đơn, kho xui rủi, danh hiệu, lời thoại chị An, mini game |
-| `build.py` | Gắn dữ liệu vào template, xuất `index.html` |
+```
+data/song-an-game-data.json   Nội dung game: 12 tháng, xui rủi, danh hiệu, lời thoại, mini game
+src/index.html                Khung trang + thứ tự nạp script
+src/css/                      base (biến màu), layout (HUD, bảng truyện), components (thẻ, nút, bảng)
+src/js/core/                  utils, config (mọi hằng số luật chơi), state (trạng thái + lưu localStorage)
+src/js/game/                  Logic thuần, không đụng DOM
+  content.js                  Lấy dữ liệu tháng, cá nhân hóa câu chữ
+  insurance.js                Biểu phí, thời gian chờ, tính hóa đơn BHYT + Song An + Toàn Diện
+  month.js                    Vòng đời một tháng: lương → biến cố → hóa đơn → tổng kết → nợ
+src/js/world/                 Thế giới 3D
+  zones.js                    Tọa độ các zone, phòng bệnh viện, tháng nào đi đâu
+  textures.js, kit.js         Texture pixel và bộ dựng hình (box, wall, room, npc…)
+  person.js                   Nhân vật + animation đi bộ
+  buildings/*.js              Từng khu: street, home, office, hospital, mall, countryside
+  ambient.js                  Xe máy, mây, chó, trâu, mưa, vòng quay
+  controls.js, engine.js      Phím/chuột, vòng lặp render, va chạm, camera
+  sync.js                     Nối màn hình game với thế giới (dịch chuyển, mục tiêu, thời tiết)
+src/js/ui/                    Giao diện
+  dom.js                      HUD, toast, hiệu ứng
+  insurance-panel.js          Bảng mua bảo hiểm
+  navigation.js               goTo(screen) + Screens
+  screens-*.js                Các màn: setup, tháng, cuối năm + quiz
+src/js/main.js                Khởi động
+```
 
-## Sửa nội dung
+## Muốn sửa gì thì vào đâu
 
-1. Sửa câu chữ, số tiền, biến cố trong `data/song-an-game-data.json`
-2. Sửa giao diện hoặc thế giới 3D trong `src/game.tpl.html`
-3. Chạy `python3 build.py` để tạo lại `index.html`
-
-## Điều khiển (máy tính)
-
-- W A S D: đi · Kéo chuột: nhìn · ← →: xoay · Shift: chạy · V: đổi góc nhìn thứ nhất / thứ ba
-- Điện thoại: chạm giữ để đi thẳng, kéo để quay
-
-## Thành phố
-
-- Nhà: bếp, phòng ngủ
-- Công ty: văn phòng, bàn làm việc, đồng nghiệp, phòng họp
-- Mall giải trí: vòng đu quay
-- Quê: nhà mái ngói, sân gạch, chum vại, ba má
-- Bệnh viện: phòng khám, X-quang, phẫu thuật
-
-## Số liệu
-
-- Quyền lợi và biểu phí Song An theo brochure Bảo hiểm sức khỏe Song An và Quy tắc 99/2026/QĐ-TCGIns
-- BHYT đồng chi trả: mức hưởng 80%, trẻ dưới 6 tuổi 100%, trái tuyến trung ương 40% mức hưởng
-- Số liệu viện phí trong game là minh họa, phục vụ học tập
+- Đổi số tiền, phí, tỉ lệ chi trả → `src/js/core/config.js`
+- Đổi câu chuyện, biến cố, lời thoại → `data/song-an-game-data.json` rồi chạy `python3 build.py`
+- Thêm màn hình → thêm `Screens.tenMan = () => {...}` trong `src/js/ui/screens-*.js`
+- Thêm tòa nhà → tạo `src/js/world/buildings/ten.js` với `function buildTen(kit)`, gọi trong `initWorld()` và thêm thẻ script vào `src/index.html`

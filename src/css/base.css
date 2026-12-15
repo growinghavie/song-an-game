@@ -1,0 +1,41 @@
+/* Màu, chữ và các thành phần cơ bản dùng chung */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#0f3b3a, #071f1e);
+  --card: light-dark(#ffffff, #132a29);
+  --ink: light-dark(#10201f, #eef6f4);
+  --mute: light-dark(#5b6d6b, #9fb4b0);
+  --line: light-dark(#e3ebe9, #24403e);
+  --soft: light-dark(#f3f7f6, #0d2221);
+  --accent: #ff5a3c;
+  --sun: #ffd23f;
+  --ok: #17a673;
+  --panel: rgba(10, 30, 29, .86);
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 "Be Vietnam Pro", system-ui, sans-serif;
+  overflow-x: clip;
+  min-height: 100vh;
+}
+button { font: inherit; cursor: pointer; }
+h1 { font-size: 36px; line-height: 1.05; margin: 0 0 10px; font-weight: 800; }
+h2 { font-size: 24px; line-height: 1.15; margin: 0 0 10px; font-weight: 800; }
+label { display: block; font-weight: 700; margin: 14px 0 6px; font-size: 15px; }
+input, select {
+  width: 100%; font: inherit; font-size: 16px; padding: 12px; min-height: 48px;
+  border-radius: 12px; border: 1.5px solid var(--line); background: var(--soft); color: var(--ink);
+}
+.muted { color: var(--mute); font-size: 14px; }
+.negative { color: var(--accent); }
+.positive { color: var(--ok); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

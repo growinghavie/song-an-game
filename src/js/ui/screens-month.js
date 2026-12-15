@@ -1,0 +1,121 @@
+// Các màn trong một tháng: bảng lương -> đi tới nơi -> lựa chọn -> biến cố -> hóa đơn -> tổng kết
+
+Screens.payslip = () => {
+  if (state.thisMonth.month !== state.month) startMonth();   // chỉ tính lương một lần mỗi tháng
+  const m = state.thisMonth;
+  showCard(`<span class="tag">Bảng lương Tháng ${state.month}</span>
+    <h2>${escapeHtml(state.company)} vừa chuyển lương</h2>
+    ${moneyRow("Lương tháng này", "+" + formatVnd(m.salary), "positive")}
+    ${m.nightBonus ? moneyRow("Tiền làm thêm ban đêm", "+" + formatVnd(m.nightBonus), "positive") : ""}
+    ${m.debtPaid ? moneyRow("Trả nợ tháng trước", "-" + formatVnd(m.debtPaid), "negative") : ""}
+    ${m.badLuck.map((item) => moneyRow(escapeHtml(item.text), "-" + formatVnd(item.amount), "negative")).join("")}
+    <button class="btn" id="next">Xem tháng này có gì</button>`);
+  onClick("#next", () => goTo("walk"));
+};
+
+Screens.walk = () => {
+  if (!world.ready) return goTo("scene");                     // máy không chạy được 3D thì bỏ qua bước đi bộ
+  const month = currentMonthData();
+  const zone = zoneForMonth(state.month);
+  setWalkGoal(zone, () => { if (state.screen === "walk") goTo("scene"); });
+  showCard(`<span class="tag">Tháng ${month.month}: ${escapeHtml(month.title)}</span>
+    <h2>Đi tới ${ZONES[zone].name}</h2>
+    <p>Theo mũi tên vàng trên bản đồ. Tới nơi là câu chuyện tháng này bắt đầu.</p>
+    <p class="muted">W A S D để đi, kéo chuột để nhìn, giữ Shift để chạy. Trên điện thoại: chạm giữ để đi thẳng, kéo để quay.</p>
+    <button class="btn secondary" id="teleport">Dịch chuyển nhanh tới ${ZONES[zone].name}</button>`);
+  onClick("#teleport", () => { clearWalkGoal(); teleportToZone(zone); goTo("scene"); });
+};
+
+Screens.scene = () => {
+  const month = currentMonthData();
+  const choices = choicesFor(month);
+  showCard(`<span class="tag">Tháng ${month.month}</span>
+    <h2>${escapeHtml(month.title)}</h2>
+    <p>${escapeHtml(personalize(month.scene[state.family]))}</p>
+    ${choices.map((c, i) => `<button class="btn ${i ? "secondary" : ""}" data-choice="${i}">${escapeHtml(c.label)}<small>${PILLARS[c.pillar]}</small></button>`).join("")}`);
+  onClick("[data-choice]", (btn) => { applyChoice(choices[Number(btn.dataset.choice)]); goTo("event"); });
+};
+
+function hospitalOptions(event) {
+  if (event.patient !== "self") return `<button class="btn" data-route="${ROUTE.PUBLIC}">Vào bệnh viện công đúng tuyến</button>`;
+  return `<button class="btn" data-route="${ROUTE.PUBLIC}">Bệnh viện công đúng tuyến<small>Đưa Thẻ BHYT</small></button>
+    ${event.inpatient ? `<button class="btn secondary" data-route="${ROUTE.OFF_ROUTE}">Bệnh viện trung ương trái tuyến<small>BHYT chỉ trả 40% mức hưởng</small></button>` : ""}
+    <button class="btn secondary" data-route="${ROUTE.PRIVATE}">Bệnh viện tư<small>Nhanh, đẹp, giá gấp 1,6 lần</small></button>`;
+}
+
+Screens.event = () => {
+  const month = currentMonthData();
+  const event = eventFor(month);
+  if (!state.thisMonth.statDelta) applyEventEffects(event);
+  const delta = state.thisMonth.statDelta;
+  const effects = Object.keys(delta).filter((k) => delta[k])
+    .map((k) => `<span class="${delta[k] < 0 ? "negative" : "positive"}">${PILLARS[k]} ${delta[k] > 0 ? "+" : ""}${delta[k]}</span>`)
+    .join(" · ");
+  const trapNote = state.thisMonth.trap && month.trap_text ? `<div class="knowledge">${escapeHtml(month.trap_text)}</div>` : "";
+
+  showCard(`<span class="tag">Biến cố</span>
+    <h2>${event.patient === "parent" ? "Cuộc gọi từ quê" : "Vũ trụ ra tay"}</h2>
+    <p>${escapeHtml(event.text)}</p>${trapNote}<p>${effects}</p>
+    <p class="muted">Đi viện ở đâu?</p>${hospitalOptions(event)}`);
+  onClick("[data-route]", (btn) => { state.thisMonth.route = btn.dataset.route; goTo("bill"); });
+};
+
+const BILL_TITLES = { self: "Viện phí của bạn", child: "Viện phí của bé", parent: "Viện phí của ba" };
+
+Screens.bill = () => {
+  const event = eventFor(currentMonthData());
+  if (!state.thisMonth.bill) {
+    state.thisMonth.bill = resolveBill(event, state.thisMonth.route);
+    if (state.thisMonth.bill.payout) setTimeout(playPayoutSound, 300);
+  }
+  const bill = state.thisMonth.bill;
+  const [medical, drug] = bill.columns;
+  const rows = [
+    ["Tổng chi phí", "total"],
+    ["BHYT trả", "bhyt"],
+    [(bill.isPrivate ? "Thẻ Toàn Diện" : "Bảo hiểm sức khỏe") + " trả", "insurer"],
+    ["Còn phải trả", "patient"],
+  ];
+  const payoutNote = bill.payout
+    ? `<div class="payout">${event.inpatient ? "Đã bảo lãnh viện phí" : "Ting ting! 2 ngày sau tiền về ví"} · Song An trả ${formatVnd(bill.paid)}</div>`
+    : "";
+
+  showCard(`<span class="tag">Hóa đơn</span><h2>${BILL_TITLES[event.patient]}</h2>
+    <table><thead><tr><th></th><th>Chi phí y tế</th><th>Thuốc</th></tr></thead><tbody>
+      ${rows.map(([label, key]) => `<tr class="${key === "patient" ? "total" : ""}"><td>${label}</td><td>${formatVnd(medical[key])}</td><td>${formatVnd(drug[key])}</td></tr>`).join("")}
+    </tbody></table>
+    ${event.patient === "parent" ? `<p class="muted">Bạn góp một nửa phần ba phải trả.</p>` : ""}
+    <div class="row" style="margin-top:8px"><span><b>Trừ vào ví của bạn</b></span><span class="negative">-${formatVnd(bill.youPay)}</span></div>
+    ${payoutNote}
+    ${bill.missed > 0 ? `<p class="muted">Nếu có Song An, bạn chỉ trả ${formatVnd(bill.youPay - bill.missed)}.</p>` : ""}
+    ${assistantSays(escapeHtml(bill.line))}
+    <button class="btn" id="next">Tổng kết tháng</button>`);
+  onClick("#next", () => goTo("summary"));
+};
+
+Screens.summary = () => {
+  const m = state.thisMonth;
+  if (!m.living) closeMonth();
+  const livingTotal = sumBy(m.living, (item) => item.amount);
+  const lowStat = Object.keys(PILLARS).find((k) => state.stats[k] < 20);
+  const nextLabel = state.month < 12 ? `Sang Tháng ${state.month + 1}` : "Xem tổng kết năm";
+
+  const actions = m.debtOwed
+    ? `${assistantSays(LINES.vi_am)}
+       <button class="btn" data-debt="borrow">Vay ba má<small>Gia đình -10</small></button>
+       <button class="btn secondary" data-debt="nightShift">Làm thêm ban đêm<small>Sức khỏe -10, tháng sau +${formatVnd(NIGHT_SHIFT_BONUS)}</small></button>`
+    : `<button class="btn" id="next">${nextLabel}</button>`;
+
+  showCard(`<span class="tag">Tổng kết Tháng ${state.month}</span><h2>Tiền đi đâu hết rồi?</h2>
+    ${m.living.map((item) => moneyRow(`${item.label} (${item.percent}% lương)`, formatVnd(item.amount))).join("")}
+    ${moneyRow("Viện phí tự trả", formatVnd(m.bill ? m.bill.youPay : 0))}
+    ${moneyRow("<b>Sinh hoạt tháng này</b>", formatVnd(livingTotal))}
+    ${moneyRow("<b>Số dư sang tháng sau</b>", m.debtOwed ? `Nợ ${formatVnd(m.debtOwed)}` : formatVnd(state.wallet), m.debtOwed ? "negative" : "")}
+    <div class="knowledge">${escapeHtml(currentMonthData().card)}</div>
+    ${lowStat ? assistantSays(escapeHtml(fillTemplate(LINES.chi_so_thap, { chi_so: PILLARS[lowStat] }))) : ""}
+    ${actions}`);
+
+  const next = () => goTo(advanceMonth() ? "yearEnd" : "payslip");
+  onClick("[data-debt]", (btn) => { handleDebt(btn.dataset.debt); next(); });
+  onClick("#next", next);
+};
