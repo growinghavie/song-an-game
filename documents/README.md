@@ -9,3 +9,4 @@ Xuất từ Claude Doc "Kịch bản game Song An": https://claude.ai/artifact/J
 Dữ liệu dùng trong code nằm ở `data/song-an-game-data.json`
 - `04-review-tinh-nang.md`: rà soát R01-R34 và luật chơi so với code, những gì còn thiếu
 - `qr-vao-game.png`: mã QR vào game để đưa lên slide
+- `05-ke-hoach-cai-thien.md`: đánh giá game (có mô phỏng 200 lượt chơi) và kế hoạch cải thiện 3 giai đoạn
