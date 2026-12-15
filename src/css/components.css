@@ -37,6 +37,17 @@
   border-radius: 16px; padding: 12px; margin-top: 14px; font-size: 15px;
 }
 .assistant svg { flex: none; }
+.assistant > div { flex: 1; }
+.assistant-close {
+  flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.assistant-close:hover { background: var(--line); }
+
+/* mini game: quẹt thẻ */
+.swipe-card { touch-action: pan-y; user-select: none; transition: transform .2s; }
+.swipe-hint { display: flex; justify-content: space-between; font-size: 13px; margin: 8px 0; }
+.share-preview { width: 100%; border-radius: 16px; margin-top: 12px; display: block; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {

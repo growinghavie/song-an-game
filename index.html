@@ -164,6 +164,17 @@ input, select {
   border-radius: 16px; padding: 12px; margin-top: 14px; font-size: 15px;
 }
 .assistant svg { flex: none; }
+.assistant > div { flex: 1; }
+.assistant-close {
+  flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.assistant-close:hover { background: var(--line); }
+
+/* mini game: quẹt thẻ */
+.swipe-card { touch-action: pan-y; user-select: none; transition: transform .2s; }
+.swipe-hint { display: flex; justify-content: space-between; font-size: 13px; margin: 8px 0; }
+.share-preview { width: 100%; border-radius: 16px; margin-top: 12px; display: block; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
@@ -3227,7 +3238,8 @@ const ASSISTANT_AVATAR = `<svg width="40" height="40" viewBox="0 0 40 40" aria-h
   <path d="M12 15c0-6 4-9 8-9s9 3 9 9c-2-3-5-4-9-4s-6 2-8 4z" fill="#10201f"/></svg>`;
 
 /** Khung lời thoại của chị An. `html` phải đã được escape nếu đến từ dữ liệu */
-const assistantSays = (html) => `<div class="assistant">${ASSISTANT_AVATAR}<div><b>Chị An</b><br>${html}</div></div>`;
+const assistantSays = (html) => `<div class="assistant">${ASSISTANT_AVATAR}<div><b>Chị An</b><br>${html}</div>
+  <button class="assistant-close" aria-label="Đóng lời nhắn của chị An">×</button></div>`;
 
 const moneyRow = (label, amount, className = "") =>
   `<div class="row"><span>${label}</span><span class="${className}">${amount}</span></div>`;
@@ -3631,6 +3643,93 @@ Screens.summary = () => {
 };
 </script>
   <script>
+// Thẻ tổng kết năm để lưu thành ảnh và chia sẻ (R29)
+
+const SHARE_SIZE = { width: 1080, height: 1350 };
+
+/** Vẽ chữ xuống dòng khi quá rộng, trả về y của dòng tiếp theo */
+function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+  let line = "";
+  for (const word of text.split(" ")) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, y);
+      line = word;
+      y += lineHeight;
+    } else line = test;
+  }
+  ctx.fillText(line, x, y);
+  return y + lineHeight;
+}
+
+/** Câu chính trên thẻ: khoe tiền Song An đã trả, hoặc số tiền lẽ ra tiết kiệm được */
+function shareHeadline() {
+  const t = state.totals;
+  if (t.songAnPaid > 0) return `Năm nay mình đã tiết kiệm ${formatVnd(t.songAnPaid)} nhờ Song An`;
+  if (t.missedSavings > 0) return `Năm nay mình lẽ ra đã tiết kiệm được ${formatVnd(t.missedSavings)} nếu có Song An`;
+  return `Mình vừa sống sót qua 12 tháng đi làm`;
+}
+
+/** Vẽ thẻ chia sẻ, trả về ảnh PNG dạng data URL */
+function createShareImage(title) {
+  const { width, height } = SHARE_SIZE;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  const font = (weight, size) => `${weight} ${size}px "Be Vietnam Pro", system-ui, sans-serif`;
+
+  // nền
+  ctx.fillStyle = "#10201f";
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#ffd23f";
+  ctx.fillRect(60, 60, width - 120, 520);
+
+  // danh hiệu
+  ctx.fillStyle = "#10201f";
+  ctx.font = font(500, 40);
+  ctx.fillText(`Danh hiệu của ${state.name}`, 110, 150);
+  ctx.font = font(800, 92);
+  let y = drawWrappedText(ctx, title.name, 110, 270, width - 220, 104);
+  ctx.font = font(400, 38);
+  drawWrappedText(ctx, title.text, 110, y + 10, width - 220, 50);
+
+  // câu chính
+  ctx.fillStyle = "#ffffff";
+  ctx.font = font(800, 62);
+  y = drawWrappedText(ctx, shareHeadline(), 80, 720, width - 160, 76);
+
+  // 4 chỉ số
+  ctx.font = font(500, 36);
+  Object.entries(PILLARS).forEach(([key, label], i) => {
+    const x = 80 + (i % 2) * 470, rowY = y + 60 + Math.floor(i / 2) * 110;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(`${label} ${state.stats[key]}`, x, rowY);
+    ctx.fillStyle = "#2b3d3c";
+    ctx.fillRect(x, rowY + 20, 400, 18);
+    ctx.fillStyle = "#ffd23f";
+    ctx.fillRect(x, rowY + 20, 4 * state.stats[key], 18);
+  });
+
+  // chân thẻ
+  ctx.fillStyle = "#ff5a3c";
+  ctx.font = font(800, 44);
+  ctx.fillText("Một năm đi làm", 80, height - 130);
+  ctx.fillStyle = "#9fb3b1";
+  ctx.font = font(400, 26);
+  ctx.fillText("Game demo phục vụ học tập · Bảo hiểm sức khỏe Song An", 80, height - 80);
+
+  return canvas.toDataURL("image/png");
+}
+
+/** Hiện ảnh xem trước và nút tải về ngay dưới màn tổng kết */
+function showShareCard(title) {
+  const url = createShareImage(title);
+  $("#share-area").innerHTML = `<img class="share-preview" src="${url}" alt="Thẻ tổng kết năm của ${escapeHtml(state.name)}">
+    <a class="btn" href="${url}" download="mot-nam-di-lam.png">Tải ảnh về máy</a>`;
+}
+</script>
+  <script>
 // Màn tổng kết năm và mini game "Song An có trả không?"
 
 Screens.yearEnd = () => {
@@ -3655,10 +3754,13 @@ Screens.yearEnd = () => {
     ${moneyRow("So với Thẻ Toàn Diện", `Phí ${formatVnd(TOAN_DIEN.fee)} so với Song An ${SONG_AN_PACKAGES[packageIndex].name} ${formatVnd(premiumFor(state.age, packageIndex))}`)}
     <div class="stats" style="margin-top:12px">${Object.entries(PILLARS).map(([k, label]) => `<div class="stat">${label} <b style="background:none;display:inline">${state.stats[k]}</b></div>`).join("")}</div>
     ${assistantSays(escapeHtml(fillTemplate(LINES.ket_thuc, { tu_tra: formatVnd(t.medical), cau_song_an: closing })))}
+    <button class="btn secondary" id="share">Lưu thẻ tổng kết để khoe</button>
+    <div id="share-area"></div>
     <a class="btn" href="${PRODUCT_URL}" target="_blank" rel="noopener">Xem phí Song An<small>Mở trang sản phẩm trên techcombank.com</small></a>
     <button class="btn secondary" id="quiz">Mini game: Song An có trả không?</button>
     <button class="btn secondary" id="again">Chơi lại</button>`);
   onClick("#again", startNewGame);
+  onClick("#share", (btn) => { btn.remove(); showShareCard(title); });
   onClick("#quiz", () => { state.quiz = { index: 0, score: 0 }; goTo("quiz"); });
 };
 
@@ -3674,19 +3776,41 @@ Screens.quiz = () => {
   }
 
   const q = questions[index];
-  showCard(`<span class="tag">Câu ${index + 1}/${questions.length}</span><h2>${escapeHtml(q.q)}</h2>
+  showCard(`<span class="tag">Câu ${index + 1}/${questions.length}</span>
+    <div class="swipe-card" id="swipe-card"><h2>${escapeHtml(q.q)}</h2>
+      <div class="swipe-hint muted" id="swipe-hint"><span>← Quẹt trái: Không trả</span><span>Quẹt phải: Có trả →</span></div></div>
     <div id="quiz-result"></div>
     <button class="btn" data-answer="yes">Có trả</button>
     <button class="btn secondary" data-answer="no">Không trả</button>`);
-  onClick("[data-answer]", (btn) => {
-    const correct = (btn.dataset.answer === "yes") === q.a;
+
+  const answer = (saysYes) => {
+    if (!$("[data-answer]")) return; // đã trả lời rồi
+    const correct = saysYes === q.a;
     if (correct) state.quiz.score++;
     $$("[data-answer]").forEach((b) => b.remove());
+    $("#swipe-hint").remove();
     $("#quiz-result").innerHTML = `<div class="${correct ? "payout" : "knowledge"}">${correct ? "Chuẩn!" : "Chưa đúng."} ${escapeHtml(q.giai_thich)}</div>
       <button class="btn" id="next-question">Câu tiếp</button>`;
     onClick("#next-question", () => { state.quiz.index++; goTo("quiz"); });
-  });
+  };
+  onClick("[data-answer]", (btn) => answer(btn.dataset.answer === "yes"));
+  bindSwipe($("#swipe-card"), answer);
 };
+
+/** Quẹt thẻ sang phải (true) hoặc trái (false), quá 80px thì tính là trả lời */
+function bindSwipe(card, onSwipe) {
+  let startX = null;
+  card.addEventListener("pointerdown", (e) => { startX = e.clientX; card.setPointerCapture(e.pointerId); });
+  card.addEventListener("pointermove", (e) => {
+    if (startX !== null) card.style.transform = `translateX(${e.clientX - startX}px) rotate(${(e.clientX - startX) / 30}deg)`;
+  });
+  card.addEventListener("pointerup", (e) => {
+    const dx = e.clientX - startX;
+    startX = null;
+    card.style.transform = "";
+    if (Math.abs(dx) > 80) onSwipe(dx > 0);
+  });
+}
 </script>
 
   <script>
@@ -3695,6 +3819,11 @@ Screens.quiz = () => {
 state = createState();
 bindInsurancePanel();
 $("#story-toggle").onclick = () => setStoryCollapsed(!$("#story").classList.contains("collapsed"));
+// nút đóng lời nhắn chị An (khung chị An được vẽ lại ở mỗi màn nên dùng event delegation)
+document.addEventListener("click", (e) => {
+  const close = e.target.closest(".assistant-close");
+  if (close) close.closest(".assistant").remove();
+});
 initWorld();
 goTo("intro");
 </script>

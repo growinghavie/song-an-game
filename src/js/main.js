@@ -3,5 +3,10 @@
 state = createState();
 bindInsurancePanel();
 $("#story-toggle").onclick = () => setStoryCollapsed(!$("#story").classList.contains("collapsed"));
+// nút đóng lời nhắn chị An (khung chị An được vẽ lại ở mỗi màn nên dùng event delegation)
+document.addEventListener("click", (e) => {
+  const close = e.target.closest(".assistant-close");
+  if (close) close.closest(".assistant").remove();
+});
 initWorld();
 goTo("intro");

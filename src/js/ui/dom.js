@@ -8,7 +8,8 @@ const ASSISTANT_AVATAR = `<svg width="40" height="40" viewBox="0 0 40 40" aria-h
   <path d="M12 15c0-6 4-9 8-9s9 3 9 9c-2-3-5-4-9-4s-6 2-8 4z" fill="#10201f"/></svg>`;
 
 /** Khung lời thoại của chị An. `html` phải đã được escape nếu đến từ dữ liệu */
-const assistantSays = (html) => `<div class="assistant">${ASSISTANT_AVATAR}<div><b>Chị An</b><br>${html}</div></div>`;
+const assistantSays = (html) => `<div class="assistant">${ASSISTANT_AVATAR}<div><b>Chị An</b><br>${html}</div>
+  <button class="assistant-close" aria-label="Đóng lời nhắn của chị An">×</button></div>`;
 
 const moneyRow = (label, amount, className = "") =>
   `<div class="row"><span>${label}</span><span class="${className}">${amount}</span></div>`;
