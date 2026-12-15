@@ -1,5 +1,8 @@
 // Tiện ích nhỏ dùng ở mọi nơi
 
+/** Thiết bị cảm ứng (điện thoại, máy tính bảng) */
+const isTouchDevice = () => matchMedia("(pointer: coarse)").matches;
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 

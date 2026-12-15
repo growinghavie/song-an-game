@@ -11,6 +11,9 @@ const ASSISTANT_AVATAR = `<svg width="40" height="40" viewBox="0 0 40 40" aria-h
 const assistantSays = (html) => `<div class="assistant">${ASSISTANT_AVATAR}<div><b>Chị An</b><br>${html}</div>
   <button class="assistant-close" aria-label="Đóng lời nhắn của chị An">×</button></div>`;
 
+/** Ghi chú pháp lý, hiện ở màn mở đầu và tổng kết năm (R31) */
+const DISCLAIMER_HTML = `<p class="disclaimer">Game demo phục vụ học tập. Số liệu viện phí minh họa. Quyền lợi và biểu phí theo brochure Bảo hiểm sức khỏe Song An và Quy tắc 99/2026/QĐ-TCGIns.</p>`;
+
 const moneyRow = (label, amount, className = "") =>
   `<div class="row"><span>${label}</span><span class="${className}">${amount}</span></div>`;
 
@@ -24,9 +27,32 @@ function renderHud() {
   $("#hud-wallet").textContent = formatVnd(state.wallet);
   $("#hud-wallet").style.color = state.wallet < 0 ? "#ff9c88" : "#fff";
   $("#hud-month").textContent = state.month === 0 ? "Tháng 0" : `Tháng ${state.month}/12`;
-  $("#hud-stats").innerHTML = Object.entries(PILLARS)
-    .map(([key, label]) => `<div class="stat">${label} ${state.stats[key]}<i><b style="width:${state.stats[key]}%"></b></i></div>`)
-    .join("");
+  renderStats();
+}
+
+/** Vẽ 4 thanh chỉ số một lần, sau đó chỉ cập nhật để thanh trượt mượt và hiện +/- khi đổi */
+let shownStats = null;
+function renderStats() {
+  const box = $("#hud-stats");
+  if (!box.children.length) {
+    box.innerHTML = Object.entries(PILLARS).map(([key, label]) =>
+      `<div class="stat stat-${key}"><span class="stat-label">${label}</span> <span class="stat-value"></span><em class="stat-delta"></em><i><b></b></i></div>`).join("");
+  }
+  for (const key of Object.keys(PILLARS)) {
+    const el = box.querySelector(`.stat-${key}`), value = state.stats[key];
+    el.querySelector(".stat-value").textContent = value;
+    el.querySelector("b").style.width = `${value}%`;
+    el.classList.toggle("low", value < 20);
+    const diff = shownStats ? value - shownStats[key] : 0;
+    if (diff) {
+      const delta = el.querySelector(".stat-delta");
+      delta.textContent = diff > 0 ? `+${diff}` : diff;
+      delta.className = `stat-delta ${diff > 0 ? "up" : "down"}`;
+      void delta.offsetWidth; // chạy lại animation
+      delta.classList.add("show");
+    }
+  }
+  shownStats = { ...state.stats };
 }
 
 /** Hiện một thẻ mới trong bảng câu chuyện */

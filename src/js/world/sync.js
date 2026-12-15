@@ -75,7 +75,7 @@ function syncWorldWithScreen(screen) {
 
   if (screen === "month0") {
     placePlayer(ZONES.nha.outside[0], ZONES.nha.outside[1], Math.PI);
-    toast("Bấm W A S D hoặc kéo chuột để đi lại");
+    toast(isTouchDevice() ? "Chạm giữ để đi, kéo để nhìn quanh" : "Bấm W A S D hoặc kéo chuột để đi lại");
   }
   if (screen === "event" && playerHurt) {
     world.shake = 0.5;

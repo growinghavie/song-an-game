@@ -14,6 +14,7 @@ function goTo(screen) {
 }
 
 function startNewGame() {
+  shownStats = null;
   state = createState();
   rebuildHero();
   goTo("setup");

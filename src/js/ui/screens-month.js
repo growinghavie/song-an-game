@@ -21,7 +21,7 @@ Screens.walk = () => {
   showCard(`<span class="tag">Tháng ${month.month}: ${escapeHtml(month.title)}</span>
     <h2>Đi tới ${ZONES[zone].name}</h2>
     <p>Theo mũi tên vàng trên bản đồ. Tới nơi là câu chuyện tháng này bắt đầu.</p>
-    <p class="muted">W A S D để đi, kéo chuột để nhìn, giữ Shift để chạy. Trên điện thoại: chạm giữ để đi thẳng, kéo để quay.</p>
+    <p class="muted">${isTouchDevice() ? "Chạm giữ màn hình để đi thẳng, kéo để quay." : "W A S D để đi, kéo chuột để nhìn, giữ Shift để chạy."}</p>
     <button class="btn secondary" id="teleport">Dịch chuyển nhanh tới ${ZONES[zone].name}</button>`);
   onClick("#teleport", () => { clearWalkGoal(); teleportToZone(zone); goTo("scene"); });
 };
@@ -32,7 +32,8 @@ Screens.scene = () => {
   showCard(`<span class="tag">Tháng ${month.month}</span>
     <h2>${escapeHtml(month.title)}</h2>
     <p>${escapeHtml(personalize(month.scene[state.family]))}</p>
-    ${choices.map((c, i) => `<button class="btn ${i ? "secondary" : ""}" data-choice="${i}">${escapeHtml(c.label)}<small>${PILLARS[c.pillar]}</small></button>`).join("")}`);
+    <p class="muted choice-prompt">Tháng này bạn ưu tiên gì?</p>
+    ${choices.map((c, i) => `<button class="btn secondary choice pillar-${c.pillar}" data-choice="${i}">${escapeHtml(c.label)}<span class="pillar-chip">${PILLARS[c.pillar]}</span></button>`).join("")}`);
   onClick("[data-choice]", (btn) => { applyChoice(choices[Number(btn.dataset.choice)]); goTo("event"); });
 };
 

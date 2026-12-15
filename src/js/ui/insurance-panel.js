@@ -17,13 +17,21 @@ function ownedSongAnHtml(card) {
     ${moneyRow("Hạn mức hiểm nghèo còn", formatVnd(pkg.criticalLimit - state.usedLimit.critical))}</div>`;
 }
 
+/** Nút mua: không đủ tiền thì khóa và ghi rõ còn thiếu bao nhiêu */
+function buyButton(attribute, label, price, className = "") {
+  const missing = price - state.wallet;
+  return missing > 0
+    ? `<button class="btn ${className}" ${attribute} disabled>${label}<small>Ví còn thiếu ${formatVnd(missing)}</small></button>`
+    : `<button class="btn ${className}" ${attribute}>${label}<small>Trừ ${formatVnd(price)} từ ví</small></button>`;
+}
+
 function songAnOffersHtml() {
   const intro = `<p><b>Song An</b>: dùng ở bệnh viện công kèm Thẻ BHYT, kể cả khoa dịch vụ. Trả 100% chi phí y tế và 50% tiền thuốc mà BHYT chưa trả. Phí theo tuổi ${state.age}:</p>`;
   return intro + SONG_AN_PACKAGES.map((pkg, i) => {
     const price = premiumFor(state.age, i);
     return `<div class="package"><b>Song An ${pkg.name}</b> · ${formatVnd(price)}/năm
       <div class="muted">Hiểm nghèo ${formatVnd(pkg.criticalLimit)} · Thường và tai nạn ${formatVnd(pkg.commonLimit)}</div>
-      <button class="btn" data-buy-song-an="${i}" ${state.wallet < price ? "disabled" : ""}>Mua ${pkg.name}</button></div>`;
+      ${buyButton(`data-buy-song-an="${i}"`, `Mua ${pkg.name}`, price)}</div>`;
   }).join("");
 }
 
@@ -31,7 +39,7 @@ function toanDienHtml() {
   const card = state.insurance.toanDien;
   const action = card
     ? `<span class="tag">Đã có từ Tháng ${card.month}</span>`
-    : `<button class="btn secondary" data-buy-toan-dien ${state.wallet < TOAN_DIEN.fee ? "disabled" : ""}>Mua Thẻ Toàn Diện</button>`;
+    : buyButton("data-buy-toan-dien", "Mua Thẻ Toàn Diện", TOAN_DIEN.fee, "secondary");
   return `<div class="package"><b>Thẻ Toàn Diện</b> · ${formatVnd(TOAN_DIEN.fee)}/năm
     <div class="muted">Trả 80% chi phí ở bệnh viện tư. Không dùng ở bệnh viện công.</div>${action}</div>`;
 }
@@ -40,7 +48,7 @@ function dadHtml() {
   const card = state.insurance.dad, price = premiumFor(DAD.age, 0);
   const action = card
     ? `<span class="tag">Đã mua ở Tháng ${card.month}</span>`
-    : `<button class="btn secondary" data-buy-dad ${state.wallet < price ? "disabled" : ""}>Mua cho ba</button>`;
+    : buyButton("data-buy-dad", "Mua cho ba", price, "secondary");
   return `<div class="package"><b>Song An cho ba</b> (${DAD.age} tuổi) · ${formatVnd(price)}/năm, Gói 1
     <div class="muted">Mua lúc ba còn khỏe. Bệnh đã có triệu chứng trước khi mua là bệnh có sẵn, không được trả.</div>${action}</div>`;
 }
@@ -49,7 +57,7 @@ function renderInsurancePanel(message) {
   const songAn = state.insurance.songAn;
   $("#insurance-content").innerHTML = `
     ${message ? `<div class="payout">${escapeHtml(message)}</div>` : ""}
-    <h2>Bảo hiểm của bạn</h2>
+    <div class="sheet-head"><h2>Bảo hiểm của bạn</h2><span class="sheet-wallet">Ví ${formatVnd(state.wallet)}</span></div>
     <p class="muted">Thẻ BHYT do công ty đóng: đang dùng. Mua thêm thì phí trừ thẳng vào ví, hiệu lực 12 tháng.</p>
     ${songAn ? ownedSongAnHtml(songAn) : songAnOffersHtml()}
     ${toanDienHtml()}

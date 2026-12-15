@@ -24,7 +24,8 @@ Screens.intro = () => {
     <h1 style="margin-top:16px">Một năm đi làm</h1>
     <p>Bạn là nhân viên Marketing. 12 tháng, tháng nào vũ trụ cũng ép bạn dính một biến cố. Giữ ví, giữ sức khỏe, giữ cả sếp lẫn ba má. Khoảng 5 phút.</p>
     <button class="btn" id="play">Chơi</button>
-    ${resume ? `<button class="btn secondary" id="resume">Chơi tiếp Tháng ${saved.month}</button>` : ""}`);
+    ${resume ? `<button class="btn secondary" id="resume">Chơi tiếp Tháng ${saved.month}</button>` : ""}
+    ${DISCLAIMER_HTML}`);
   onClick("#play", startNewGame);
   if (resume) onClick("#resume", () => { state = saved; rebuildHero(); goTo(state.screen); });
 };

@@ -19,14 +19,18 @@ Screens.yearEnd = () => {
     ${moneyRow("Song An đã trả", formatVnd(t.songAnPaid), "positive")}
     ${t.songAnPaid === 0 ? moneyRow("Lẽ ra đã tiết kiệm được", formatVnd(t.missedSavings)) : ""}
     ${moneyRow("Ví cuối năm", finalWallet, state.debt ? "negative" : "")}
-    ${moneyRow("So với Thẻ Toàn Diện", `Phí ${formatVnd(TOAN_DIEN.fee)} so với Song An ${SONG_AN_PACKAGES[packageIndex].name} ${formatVnd(premiumFor(state.age, packageIndex))}`)}
-    <div class="stats" style="margin-top:12px">${Object.entries(PILLARS).map(([k, label]) => `<div class="stat">${label} <b style="background:none;display:inline">${state.stats[k]}</b></div>`).join("")}</div>
+    <h3 class="section-title">Phí một năm</h3>
+    ${moneyRow(`Song An ${SONG_AN_PACKAGES[packageIndex].name} <span class="muted">(viện công + BHYT)</span>`, formatVnd(premiumFor(state.age, packageIndex)), "positive")}
+    ${moneyRow(`Thẻ Toàn Diện <span class="muted">(chỉ viện tư)</span>`, formatVnd(TOAN_DIEN.fee))}
+    <h3 class="section-title">Chỉ số cuối năm</h3>
+    <div class="final-stats">${Object.entries(PILLARS).map(([k, label]) => `<div class="final-stat pillar-${k}"><b>${state.stats[k]}</b><span>${label}</span></div>`).join("")}</div>
     ${assistantSays(escapeHtml(fillTemplate(LINES.ket_thuc, { tu_tra: formatVnd(t.medical), cau_song_an: closing })))}
     <button class="btn secondary" id="share">Lưu thẻ tổng kết để khoe</button>
     <div id="share-area"></div>
     <a class="btn" href="${PRODUCT_URL}" target="_blank" rel="noopener">Xem phí Song An<small>Mở trang sản phẩm trên techcombank.com</small></a>
     <button class="btn secondary" id="quiz">Mini game: Song An có trả không?</button>
-    <button class="btn secondary" id="again">Chơi lại</button>`);
+    <button class="btn secondary" id="again">Chơi lại</button>
+    ${DISCLAIMER_HTML}`);
   onClick("#again", startNewGame);
   onClick("#share", (btn) => { btn.remove(); showShareCard(title); });
   onClick("#quiz", () => { state.quiz = { index: 0, score: 0 }; goTo("quiz"); });

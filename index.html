@@ -69,11 +69,11 @@ input, select {
 #toast {
   position: fixed; left: 50%; top: 22px; transform: translateX(-50%); z-index: 6;
   background: #10201f; color: var(--sun); border: 2px solid var(--sun); padding: 8px 14px;
-  font: 700 15px/1.3 monospace; white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none;
+  font: 700 15px/1.3 "Be Vietnam Pro", system-ui, sans-serif; white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none;
 }
 #controls-help {
   position: fixed; left: 16px; bottom: 16px; z-index: 3; padding: 8px 12px; border-radius: 10px;
-  background: rgba(10, 30, 29, .8); color: #fff; font: 13px/1.4 monospace;
+  background: rgba(10, 30, 29, .8); color: #fff; font: 13px/1.4 "Be Vietnam Pro", system-ui, sans-serif;
 }
 
 /* HUD: ví tiền, tháng, 4 chỉ số, mục tiêu */
@@ -89,7 +89,7 @@ input, select {
   background: var(--sun); color: #10201f; border: 0; border-radius: 999px;
   padding: 6px 12px; font-weight: 700; font-size: 14px; min-height: 36px;
 }
-#hud-goal { margin-top: 8px; background: var(--sun); color: #10201f; font: 700 14px monospace; padding: 6px 10px; border-radius: 8px; }
+#hud-goal { margin-top: 8px; background: var(--sun); color: #10201f; font: 700 14px "Be Vietnam Pro", system-ui, sans-serif; padding: 6px 10px; border-radius: 8px; }
 #hud-goal:empty { display: none; }
 
 /* Bảng câu chuyện */
@@ -98,16 +98,13 @@ input, select {
   display: flex; flex-direction: column; pointer-events: none;
 }
 #story > * { pointer-events: auto; }
-#story.collapsed #story-body, #story.collapsed .disclaimer { display: none; }
+#story.collapsed #story-body { display: none; }
 #story-toggle {
   align-self: flex-end; border: 0; border-radius: 10px; background: var(--panel); color: #fff;
   font-weight: 700; padding: 6px 12px; min-height: 36px; margin-bottom: 8px;
 }
 #story-body { flex: 1; overflow: auto; padding-bottom: 4px; }
-.disclaimer {
-  color: #fff; background: rgba(10, 30, 29, .75); border-radius: 10px;
-  font-size: 11px; text-align: center; padding: 6px 10px; margin-top: 6px;
-}
+.disclaimer { color: var(--mute); font-size: 12px; line-height: 1.45; margin: 16px 0 0; }
 
 /* Bảng bảo hiểm trượt từ dưới lên */
 #insurance-sheet {
@@ -118,10 +115,19 @@ input, select {
 #insurance-sheet .card { max-width: 480px; width: 100%; border-radius: 22px 22px 0 0; max-height: 88vh; overflow: auto; }
 
 @media (max-width: 820px) {
-  #story { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 56vh; padding: 0 8px; }
+  #story { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 62vh; padding: 0 8px; }
+  #story-body .card { border-radius: 22px 22px 0 0; padding: 18px 16px 12px; }
+  #story-toggle { margin-right: 4px; }
+  /* nút đi tiếp dính đáy thẻ để không phải cuộn mới thấy */
+  #story-body #next, #story-body #start, #story-body #play {
+    position: sticky; bottom: 0; z-index: 1; box-shadow: 0 0 0 12px var(--card);
+  }
+  .stat { font-size: 11px; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 21px; }
   #hud { left: 8px; right: 8px; top: 8px; width: auto; padding: 8px 10px; }
   #controls-help { display: none; }
-  #toast { top: auto; bottom: 58vh; }
+  #toast { top: 30vh; max-width: calc(100vw - 24px); white-space: normal; text-align: center; font-size: 14px; }
 }
 </style>
   <style>
@@ -138,6 +144,22 @@ input, select {
 }
 .btn.secondary { background: var(--soft); color: var(--ink); border: 1.5px solid var(--line); }
 .btn small { display: block; font-weight: 500; opacity: .85; font-size: 13px; }
+.btn.choice { border-left: 6px solid var(--pillar); }
+.btn.choice:hover { border-color: var(--pillar); }
+.pillar-chip {
+  display: table; margin-top: 6px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: color-mix(in srgb, var(--pillar) 30%, transparent);
+}
+.section-title { font-size: 15px; margin: 18px 0 2px; }
+.final-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.final-stat { background: var(--soft); border-radius: 12px; padding: 8px; text-align: center; border-top: 4px solid var(--pillar); }
+.final-stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.final-stat span { font-size: 12px; color: var(--mute); }
+.sheet-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sheet-wallet { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.choice-prompt { margin: 14px 0 -4px; }
+.btn:not([disabled]):hover { filter: brightness(1.05); }
+.btn:not([disabled]):active { transform: scale(.98); }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
 .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 
@@ -145,7 +167,7 @@ input, select {
   display: inline-block; background: var(--sun); color: #10201f; border-radius: 999px;
   padding: 2px 10px; font-size: 13px; font-weight: 700; margin-bottom: 8px;
 }
-.row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.row { font-variant-numeric: tabular-nums; display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .row:last-child { border: 0; }
 .row span:last-child { font-weight: 700; text-align: right; }
 
@@ -184,9 +206,26 @@ input, select {
 .chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-.stat { font-size: 12px; opacity: .95; }
+.stat { position: relative; font-size: 12px; white-space: nowrap; }
+.stat-value { font-weight: 700; font-variant-numeric: tabular-nums; }
 .stat i { display: block; height: 6px; border-radius: 9px; background: rgba(255, 255, 255, .18); margin-top: 3px; overflow: hidden; }
-.stat b { display: block; height: 100%; background: var(--sun); transition: width .5s; }
+.stat b { display: block; height: 100%; background: var(--pillar); transition: width .6s ease; }
+.stat.low .stat-value { color: #ff9c88; }
+.stat.low b { background: #ff5a3c; }
+.stat-delta {
+  position: absolute; right: 0; top: -17px; font-style: normal; font-weight: 800; font-size: 12px;
+  opacity: 0; pointer-events: none;
+}
+.stat-delta.up { color: #6ee7b7; }
+.stat-delta.down { color: #ff9c88; }
+.stat-delta.show { animation: float-delta 1.6s ease forwards; }
+@keyframes float-delta { 0% { opacity: 0; transform: translateY(6px); } 15%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }
+
+/* màu riêng cho từng trụ cột, dùng ở HUD và nút lựa chọn */
+.stat-tien_bac, .pillar-tien_bac { --pillar: #ffd23f; }
+.stat-cong_viec, .pillar-cong_viec { --pillar: #60a5fa; }
+.stat-suc_khoe, .pillar-suc_khoe { --pillar: #34d399; }
+.stat-gia_dinh, .pillar-gia_dinh { --pillar: #f472b6; }
 
 table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
 th, td { padding: 7px 4px; border-bottom: 1px solid var(--line); text-align: right; }
@@ -224,7 +263,6 @@ tr.total td { font-weight: 800; border: 0; }
   <div id="story">
     <button id="story-toggle">Thu gọn</button>
     <main id="story-body"><div class="card"><h1>Một năm đi làm</h1><p class="muted">Đang tải game…</p></div></main>
-    <div class="disclaimer">Game demo phục vụ học tập. Số liệu viện phí minh họa. Quyền lợi và biểu phí theo brochure Bảo hiểm sức khỏe Song An và Quy tắc 99/2026/QĐ-TCGIns.</div>
   </div>
 
   <!-- Bảng bảo hiểm -->
@@ -1428,6 +1466,9 @@ const GAME_DATA = {
 </script>
   <script>
 // Tiện ích nhỏ dùng ở mọi nơi
+
+/** Thiết bị cảm ứng (điện thoại, máy tính bảng) */
+const isTouchDevice = () => matchMedia("(pointer: coarse)").matches;
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -3208,7 +3249,7 @@ function syncWorldWithScreen(screen) {
 
   if (screen === "month0") {
     placePlayer(ZONES.nha.outside[0], ZONES.nha.outside[1], Math.PI);
-    toast("Bấm W A S D hoặc kéo chuột để đi lại");
+    toast(isTouchDevice() ? "Chạm giữ để đi, kéo để nhìn quanh" : "Bấm W A S D hoặc kéo chuột để đi lại");
   }
   if (screen === "event" && playerHurt) {
     world.shake = 0.5;
@@ -3241,6 +3282,9 @@ const ASSISTANT_AVATAR = `<svg width="40" height="40" viewBox="0 0 40 40" aria-h
 const assistantSays = (html) => `<div class="assistant">${ASSISTANT_AVATAR}<div><b>Chị An</b><br>${html}</div>
   <button class="assistant-close" aria-label="Đóng lời nhắn của chị An">×</button></div>`;
 
+/** Ghi chú pháp lý, hiện ở màn mở đầu và tổng kết năm (R31) */
+const DISCLAIMER_HTML = `<p class="disclaimer">Game demo phục vụ học tập. Số liệu viện phí minh họa. Quyền lợi và biểu phí theo brochure Bảo hiểm sức khỏe Song An và Quy tắc 99/2026/QĐ-TCGIns.</p>`;
+
 const moneyRow = (label, amount, className = "") =>
   `<div class="row"><span>${label}</span><span class="${className}">${amount}</span></div>`;
 
@@ -3254,9 +3298,32 @@ function renderHud() {
   $("#hud-wallet").textContent = formatVnd(state.wallet);
   $("#hud-wallet").style.color = state.wallet < 0 ? "#ff9c88" : "#fff";
   $("#hud-month").textContent = state.month === 0 ? "Tháng 0" : `Tháng ${state.month}/12`;
-  $("#hud-stats").innerHTML = Object.entries(PILLARS)
-    .map(([key, label]) => `<div class="stat">${label} ${state.stats[key]}<i><b style="width:${state.stats[key]}%"></b></i></div>`)
-    .join("");
+  renderStats();
+}
+
+/** Vẽ 4 thanh chỉ số một lần, sau đó chỉ cập nhật để thanh trượt mượt và hiện +/- khi đổi */
+let shownStats = null;
+function renderStats() {
+  const box = $("#hud-stats");
+  if (!box.children.length) {
+    box.innerHTML = Object.entries(PILLARS).map(([key, label]) =>
+      `<div class="stat stat-${key}"><span class="stat-label">${label}</span> <span class="stat-value"></span><em class="stat-delta"></em><i><b></b></i></div>`).join("");
+  }
+  for (const key of Object.keys(PILLARS)) {
+    const el = box.querySelector(`.stat-${key}`), value = state.stats[key];
+    el.querySelector(".stat-value").textContent = value;
+    el.querySelector("b").style.width = `${value}%`;
+    el.classList.toggle("low", value < 20);
+    const diff = shownStats ? value - shownStats[key] : 0;
+    if (diff) {
+      const delta = el.querySelector(".stat-delta");
+      delta.textContent = diff > 0 ? `+${diff}` : diff;
+      delta.className = `stat-delta ${diff > 0 ? "up" : "down"}`;
+      void delta.offsetWidth; // chạy lại animation
+      delta.classList.add("show");
+    }
+  }
+  shownStats = { ...state.stats };
 }
 
 /** Hiện một thẻ mới trong bảng câu chuyện */
@@ -3328,13 +3395,21 @@ function ownedSongAnHtml(card) {
     ${moneyRow("Hạn mức hiểm nghèo còn", formatVnd(pkg.criticalLimit - state.usedLimit.critical))}</div>`;
 }
 
+/** Nút mua: không đủ tiền thì khóa và ghi rõ còn thiếu bao nhiêu */
+function buyButton(attribute, label, price, className = "") {
+  const missing = price - state.wallet;
+  return missing > 0
+    ? `<button class="btn ${className}" ${attribute} disabled>${label}<small>Ví còn thiếu ${formatVnd(missing)}</small></button>`
+    : `<button class="btn ${className}" ${attribute}>${label}<small>Trừ ${formatVnd(price)} từ ví</small></button>`;
+}
+
 function songAnOffersHtml() {
   const intro = `<p><b>Song An</b>: dùng ở bệnh viện công kèm Thẻ BHYT, kể cả khoa dịch vụ. Trả 100% chi phí y tế và 50% tiền thuốc mà BHYT chưa trả. Phí theo tuổi ${state.age}:</p>`;
   return intro + SONG_AN_PACKAGES.map((pkg, i) => {
     const price = premiumFor(state.age, i);
     return `<div class="package"><b>Song An ${pkg.name}</b> · ${formatVnd(price)}/năm
       <div class="muted">Hiểm nghèo ${formatVnd(pkg.criticalLimit)} · Thường và tai nạn ${formatVnd(pkg.commonLimit)}</div>
-      <button class="btn" data-buy-song-an="${i}" ${state.wallet < price ? "disabled" : ""}>Mua ${pkg.name}</button></div>`;
+      ${buyButton(`data-buy-song-an="${i}"`, `Mua ${pkg.name}`, price)}</div>`;
   }).join("");
 }
 
@@ -3342,7 +3417,7 @@ function toanDienHtml() {
   const card = state.insurance.toanDien;
   const action = card
     ? `<span class="tag">Đã có từ Tháng ${card.month}</span>`
-    : `<button class="btn secondary" data-buy-toan-dien ${state.wallet < TOAN_DIEN.fee ? "disabled" : ""}>Mua Thẻ Toàn Diện</button>`;
+    : buyButton("data-buy-toan-dien", "Mua Thẻ Toàn Diện", TOAN_DIEN.fee, "secondary");
   return `<div class="package"><b>Thẻ Toàn Diện</b> · ${formatVnd(TOAN_DIEN.fee)}/năm
     <div class="muted">Trả 80% chi phí ở bệnh viện tư. Không dùng ở bệnh viện công.</div>${action}</div>`;
 }
@@ -3351,7 +3426,7 @@ function dadHtml() {
   const card = state.insurance.dad, price = premiumFor(DAD.age, 0);
   const action = card
     ? `<span class="tag">Đã mua ở Tháng ${card.month}</span>`
-    : `<button class="btn secondary" data-buy-dad ${state.wallet < price ? "disabled" : ""}>Mua cho ba</button>`;
+    : buyButton("data-buy-dad", "Mua cho ba", price, "secondary");
   return `<div class="package"><b>Song An cho ba</b> (${DAD.age} tuổi) · ${formatVnd(price)}/năm, Gói 1
     <div class="muted">Mua lúc ba còn khỏe. Bệnh đã có triệu chứng trước khi mua là bệnh có sẵn, không được trả.</div>${action}</div>`;
 }
@@ -3360,7 +3435,7 @@ function renderInsurancePanel(message) {
   const songAn = state.insurance.songAn;
   $("#insurance-content").innerHTML = `
     ${message ? `<div class="payout">${escapeHtml(message)}</div>` : ""}
-    <h2>Bảo hiểm của bạn</h2>
+    <div class="sheet-head"><h2>Bảo hiểm của bạn</h2><span class="sheet-wallet">Ví ${formatVnd(state.wallet)}</span></div>
     <p class="muted">Thẻ BHYT do công ty đóng: đang dùng. Mua thêm thì phí trừ thẳng vào ví, hiệu lực 12 tháng.</p>
     ${songAn ? ownedSongAnHtml(songAn) : songAnOffersHtml()}
     ${toanDienHtml()}
@@ -3419,6 +3494,7 @@ function goTo(screen) {
 }
 
 function startNewGame() {
+  shownStats = null;
   state = createState();
   rebuildHero();
   goTo("setup");
@@ -3451,7 +3527,8 @@ Screens.intro = () => {
     <h1 style="margin-top:16px">Một năm đi làm</h1>
     <p>Bạn là nhân viên Marketing. 12 tháng, tháng nào vũ trụ cũng ép bạn dính một biến cố. Giữ ví, giữ sức khỏe, giữ cả sếp lẫn ba má. Khoảng 5 phút.</p>
     <button class="btn" id="play">Chơi</button>
-    ${resume ? `<button class="btn secondary" id="resume">Chơi tiếp Tháng ${saved.month}</button>` : ""}`);
+    ${resume ? `<button class="btn secondary" id="resume">Chơi tiếp Tháng ${saved.month}</button>` : ""}
+    ${DISCLAIMER_HTML}`);
   onClick("#play", startNewGame);
   if (resume) onClick("#resume", () => { state = saved; rebuildHero(); goTo(state.screen); });
 };
@@ -3543,7 +3620,7 @@ Screens.walk = () => {
   showCard(`<span class="tag">Tháng ${month.month}: ${escapeHtml(month.title)}</span>
     <h2>Đi tới ${ZONES[zone].name}</h2>
     <p>Theo mũi tên vàng trên bản đồ. Tới nơi là câu chuyện tháng này bắt đầu.</p>
-    <p class="muted">W A S D để đi, kéo chuột để nhìn, giữ Shift để chạy. Trên điện thoại: chạm giữ để đi thẳng, kéo để quay.</p>
+    <p class="muted">${isTouchDevice() ? "Chạm giữ màn hình để đi thẳng, kéo để quay." : "W A S D để đi, kéo chuột để nhìn, giữ Shift để chạy."}</p>
     <button class="btn secondary" id="teleport">Dịch chuyển nhanh tới ${ZONES[zone].name}</button>`);
   onClick("#teleport", () => { clearWalkGoal(); teleportToZone(zone); goTo("scene"); });
 };
@@ -3554,7 +3631,8 @@ Screens.scene = () => {
   showCard(`<span class="tag">Tháng ${month.month}</span>
     <h2>${escapeHtml(month.title)}</h2>
     <p>${escapeHtml(personalize(month.scene[state.family]))}</p>
-    ${choices.map((c, i) => `<button class="btn ${i ? "secondary" : ""}" data-choice="${i}">${escapeHtml(c.label)}<small>${PILLARS[c.pillar]}</small></button>`).join("")}`);
+    <p class="muted choice-prompt">Tháng này bạn ưu tiên gì?</p>
+    ${choices.map((c, i) => `<button class="btn secondary choice pillar-${c.pillar}" data-choice="${i}">${escapeHtml(c.label)}<span class="pillar-chip">${PILLARS[c.pillar]}</span></button>`).join("")}`);
   onClick("[data-choice]", (btn) => { applyChoice(choices[Number(btn.dataset.choice)]); goTo("event"); });
 };
 
@@ -3776,14 +3854,18 @@ Screens.yearEnd = () => {
     ${moneyRow("Song An đã trả", formatVnd(t.songAnPaid), "positive")}
     ${t.songAnPaid === 0 ? moneyRow("Lẽ ra đã tiết kiệm được", formatVnd(t.missedSavings)) : ""}
     ${moneyRow("Ví cuối năm", finalWallet, state.debt ? "negative" : "")}
-    ${moneyRow("So với Thẻ Toàn Diện", `Phí ${formatVnd(TOAN_DIEN.fee)} so với Song An ${SONG_AN_PACKAGES[packageIndex].name} ${formatVnd(premiumFor(state.age, packageIndex))}`)}
-    <div class="stats" style="margin-top:12px">${Object.entries(PILLARS).map(([k, label]) => `<div class="stat">${label} <b style="background:none;display:inline">${state.stats[k]}</b></div>`).join("")}</div>
+    <h3 class="section-title">Phí một năm</h3>
+    ${moneyRow(`Song An ${SONG_AN_PACKAGES[packageIndex].name} <span class="muted">(viện công + BHYT)</span>`, formatVnd(premiumFor(state.age, packageIndex)), "positive")}
+    ${moneyRow(`Thẻ Toàn Diện <span class="muted">(chỉ viện tư)</span>`, formatVnd(TOAN_DIEN.fee))}
+    <h3 class="section-title">Chỉ số cuối năm</h3>
+    <div class="final-stats">${Object.entries(PILLARS).map(([k, label]) => `<div class="final-stat pillar-${k}"><b>${state.stats[k]}</b><span>${label}</span></div>`).join("")}</div>
     ${assistantSays(escapeHtml(fillTemplate(LINES.ket_thuc, { tu_tra: formatVnd(t.medical), cau_song_an: closing })))}
     <button class="btn secondary" id="share">Lưu thẻ tổng kết để khoe</button>
     <div id="share-area"></div>
     <a class="btn" href="${PRODUCT_URL}" target="_blank" rel="noopener">Xem phí Song An<small>Mở trang sản phẩm trên techcombank.com</small></a>
     <button class="btn secondary" id="quiz">Mini game: Song An có trả không?</button>
-    <button class="btn secondary" id="again">Chơi lại</button>`);
+    <button class="btn secondary" id="again">Chơi lại</button>
+    ${DISCLAIMER_HTML}`);
   onClick("#again", startNewGame);
   onClick("#share", (btn) => { btn.remove(); showShareCard(title); });
   onClick("#quiz", () => { state.quiz = { index: 0, score: 0 }; goTo("quiz"); });
