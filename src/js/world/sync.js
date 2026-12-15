@@ -8,6 +8,8 @@ function rebuildHero() {
   world.hero = createPerson(T, mat, { g: state.gender, age: state.age });
   world.kid = createPerson(T, mat, { g: GENDER.MALE, age: 3, kid: true });
   scene.add(world.hero.group, world.kid.group);
+  applyShadows(world.hero.group);
+  applyShadows(world.kid.group);
   world.kid.group.position.copy(world.kidPosition);
   updateCompanySign();
 }
@@ -53,10 +55,8 @@ function sendToHospital(event) {
 
 function setWeather(month) {
   const rainy = month === 6 || month === 7;
-  const color = rainy ? SKY.rainy : month === 12 ? SKY.sunset : SKY.clear;
   world.kit.refs.rain.visible = rainy;
-  world.sky.setHex(color);
-  world.scene.fog.color.setHex(color);
+  applySkyPreset(rainy ? "rainy" : month === 12 ? "sunset" : "clear");
 }
 
 /** Gọi sau mỗi lần đổi màn */

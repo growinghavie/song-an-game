@@ -1,15 +1,13 @@
 // Khởi tạo thế giới 3D và vòng lặp mỗi khung hình
 
-const SKY = { clear: 0xa9d3e8, rainy: 0x8a9aa3, sunset: 0xf2c3a0 };
 const WALK_SPEED = 5, RUN_SPEED = 9;
-const RENDER_SCALE = { desktop: 0.4, mobile: 0.5 }; // vẽ ở độ phân giải thấp rồi phóng to cho ra chất pixel
 const NPC_TALK_DISTANCE = 2.2, NPC_TALK_COOLDOWN = 12;
 const GOAL_REACHED_DISTANCE = 2.2;
 
 /** Trạng thái của thế giới 3D (không lưu vào trình duyệt) */
 const world = {
   ready: false,
-  firstPerson: true,
+  firstPerson: true,         // góc nhìn thứ nhất, phím V để đổi sang thứ ba
   cameraDistance: 4.5,  // góc nhìn thứ ba: khoảng cách camera sau lưng nhân vật
   preview: false,            // màn tạo nhân vật: camera xoay quanh nhân vật
   yaw: Math.PI, pitch: -0.05,
@@ -32,13 +30,7 @@ function initWorld() {
     renderer.setPixelRatio(1);
 
     const scene = new T.Scene();
-    const sky = new T.Color(SKY.clear);
-    scene.background = sky;
-    scene.fog = new T.Fog(sky, 22, 80);
-    scene.add(new T.HemisphereLight(0xfff6e0, 0x6a6a5a, 1));
-    const sun = new T.DirectionalLight(0xffffff, 0.45);
-    sun.position.set(10, 20, 6);
-    scene.add(sun);
+    const lighting = setupLighting(T, scene, renderer);
 
     const camera = new T.PerspectiveCamera(70, 1, 0.05, 220);
     const kit = createKit(T, scene);
@@ -53,14 +45,19 @@ function initWorld() {
 
     const start = ZONES.nha.outside;
     Object.assign(world, {
-      T, renderer, scene, camera, sky, kit,
+      T, renderer, scene, camera, kit, lighting,
       position: new T.Vector3(start[0], 0, start[1]),
       kidPosition: new T.Vector3(start[0] + 1, 0, start[1] + 1),
       ready: true,
     });
 
+    applySkyPreset("clear");
+    applyShadows(scene);
     rebuildHero();
-    resizeWorld();
+    // ?quality=low|high trên link để ép mức đồ họa (dùng khi thử trên máy yếu)
+    const forced = new URLSearchParams(location.search).get("quality");
+    if (forced in QUALITY) fpsProbe.done = true;
+    setQuality(QUALITY[forced] ? forced : "high");
     addEventListener("resize", resizeWorld);
     bindControls(canvas);
 
@@ -68,7 +65,10 @@ function initWorld() {
     const loop = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (!document.hidden) updateWorld(dt, now / 1000);
+      if (!document.hidden) {
+        updateWorld(dt, now / 1000);
+        watchPerformance(dt);
+      }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
@@ -80,7 +80,7 @@ function initWorld() {
 }
 
 function resizeWorld() {
-  const scale = innerWidth > 900 ? RENDER_SCALE.desktop : RENDER_SCALE.mobile;
+  const scale = QUALITY[world.quality || "high"].renderScale; // vẽ ở độ phân giải thấp rồi phóng to cho ra chất pixel
   world.renderer.setSize(Math.round(innerWidth * scale), Math.round(innerHeight * scale), false);
   world.camera.aspect = innerWidth / innerHeight;
   world.camera.updateProjectionMatrix();
@@ -101,6 +101,7 @@ function updateWorld(dt, time) {
   letNpcsTalk(time);
   checkGoal(time);
   updateCamera(dt, moving);
+  updateLighting();
   world.renderer.render(world.scene, world.camera);
 }
 

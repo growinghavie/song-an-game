@@ -4,6 +4,12 @@
   image-rendering: pixelated; background: #a9d3e8; touch-action: none; cursor: grab;
 }
 #world-canvas:active { cursor: grabbing; }
+/* chỉnh màu nhẹ cho thế giới 3D: tươi hơn, có độ tương phản, tối dần ở mép màn hình */
+#world-canvas { filter: saturate(1.15) contrast(1.06); }
+#vignette {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(10, 20, 30, .35) 100%);
+}
 
 #hurt-flash {
   position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .3s;

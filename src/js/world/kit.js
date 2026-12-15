@@ -156,7 +156,7 @@ function createKit(T, scene) {
 
   // ---------- đồ đạc, ánh sáng, người ----------
   function lamp(x, y, z, intensity = 0.7, distance = 12) {
-    const light = new T.PointLight(0xfff2d6, intensity, distance, 1.5);
+    const light = new T.PointLight(0xffe7c2, intensity * 1.25, distance * 1.2, 1.2); // đèn vàng ấm
     light.position.set(x, y, z);
     scene.add(light);
   }

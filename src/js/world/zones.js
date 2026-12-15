@@ -11,9 +11,10 @@ const ZONES = {
 
 /** Ba phòng trong bệnh viện */
 const HOSPITAL_ROOMS = {
-  kham: { name: "Phòng khám",       stand: [18.8, 18.4],  yaw: Math.PI - 0.35 },
-  xq:   { name: "Phòng X-quang",    stand: [25.75, 18.4], yaw: Math.PI },
-  mo:   { name: "Phòng phẫu thuật", stand: [33.25, 18.4], yaw: Math.PI },
+  // đứng lùi ra hành lang một chút để thấy cả phòng, không bị biển trên cửa che
+  kham: { name: "Phòng khám",       stand: [18.8, 20.2],  yaw: Math.PI - 0.3 },
+  xq:   { name: "Phòng X-quang",    stand: [25.75, 20.2], yaw: Math.PI },
+  mo:   { name: "Phòng phẫu thuật", stand: [33.25, 20.2], yaw: Math.PI },
 };
 
 /** Biến cố nào vào phòng nào */
@@ -21,6 +22,10 @@ const EVENT_ROOM = {
   nga_thang: "xq", phao_chuoi: "xq", ke_do: "xq", be_nga_cau_truot: "xq", trac_mat_ca: "xq", trac_co_chan: "xq",
   dau_bung_cap: "kham", dao_roc_giay: "kham", dam_vat_nhon: "kham", sot_xuat_huyet: "kham",
   ba_mo_soi_mat: "mo", nga_xe: "mo", ung_thu_tuyen_giap: "mo",
+  // kịch bản bổ sung
+  rach_cam_hoa_hong: "kham", sua_dot: "kham", sup_o_ga: "kham", ong_dot: "kham", bong_dau_mo: "kham",
+  thoat_vi_dia_dem: "xq", rach_co_dui: "xq", truot_cau_thang: "xq", ba_te_cay_buoi: "mo", be_hoc_xuong_ca: "kham",
+  dut_gan_ngon_cai: "mo", viem_ruot_thua: "mo", soi_than: "mo", soi_tui_mat: "mo", ung_thu_dai_trang_som: "mo",
 };
 
 /** Câu chuyện mỗi tháng diễn ra ở khu nào (chỉ số 1..12) */
