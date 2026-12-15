@@ -17,6 +17,21 @@ const DISCLAIMER_HTML = `<p class="disclaimer">Game demo phục vụ học tập
 const moneyRow = (label, amount, className = "") =>
   `<div class="row"><span>${label}</span><span class="${className}">${amount}</span></div>`;
 
+/** Icon cho 4 trụ cột, dùng ở HUD, nút lựa chọn, tổng kết năm */
+const PILLAR_ICONS = { tien_bac: "coins", cong_viec: "briefcase", suc_khoe: "heart-pulse", gia_dinh: "house-plus" };
+
+/** Pháo giấy khi được bảo hiểm trả tiền hoặc nhận danh hiệu (canvas-confetti) */
+function celebrate(big = false) {
+  if (typeof confetti !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#ffd23f", "#ff5a3c", "#17a673", "#60a5fa", "#f472b6"];
+  if (big) {
+    confetti({ particleCount: 140, spread: 100, origin: { x: 0.8, y: 0.35 }, colors, zIndex: 20 });
+    setTimeout(() => confetti({ particleCount: 80, spread: 120, origin: { x: 0.6, y: 0.3 }, colors, zIndex: 20 }), 350);
+  } else {
+    confetti({ particleCount: 60, spread: 70, origin: { x: 0.8, y: 0.5 }, colors, zIndex: 20, scalar: 0.8 });
+  }
+}
+
 function renderHud() {
   const visible = !SCREENS_WITHOUT_HUD.includes(state.screen);
   $("#hud").hidden = !visible;
@@ -26,7 +41,8 @@ function renderHud() {
 
   $("#hud-wallet").textContent = formatVnd(state.wallet);
   $("#hud-wallet").style.color = state.wallet < 0 ? "#ff9c88" : "#fff";
-  $("#hud-month").textContent = state.month === 0 ? "Tháng 0" : `Tháng ${state.month}/12`;
+  $("#hud-month").innerHTML = `<span>${state.month === 0 ? "Tháng 0" : `Tháng ${state.month}/12`}</span>
+    <span class="month-track">${Array.from({ length: 12 }, (_, i) => `<i class="${i < state.month ? "done" : ""}"></i>`).join("")}</span>`;
   renderStats();
 }
 
@@ -36,7 +52,7 @@ function renderStats() {
   const box = $("#hud-stats");
   if (!box.children.length) {
     box.innerHTML = Object.entries(PILLARS).map(([key, label]) =>
-      `<div class="stat stat-${key}"><span class="stat-label">${label}</span> <span class="stat-value"></span><em class="stat-delta"></em><i><b></b></i></div>`).join("");
+      `<div class="stat stat-${key}">${icon(PILLAR_ICONS[key], 13)}<span class="stat-label">${label}</span> <span class="stat-value"></span><em class="stat-delta"></em><i><b></b></i></div>`).join("");
   }
   for (const key of Object.keys(PILLARS)) {
     const el = box.querySelector(`.stat-${key}`), value = state.stats[key];
@@ -55,11 +71,27 @@ function renderStats() {
   shownStats = { ...state.stats };
 }
 
+/** Màu nhấn và icon của nhãn đầu thẻ, theo từng màn */
+const SCREEN_STYLE = {
+  month0: ["month", "calendar-days"],
+  payslip: ["money", "banknote"],
+  walk: ["map", "navigation"],
+  scene: ["month", "calendar-days"],
+  event: ["danger", "siren"],
+  bill: ["bill", "receipt-text"],
+  summary: ["summary", "piggy-bank"],
+  yearEnd: ["gold", "trophy"],
+  quiz: ["quiz", "gamepad-2"],
+};
+
 /** Hiện một thẻ mới trong bảng câu chuyện */
 function showCard(html) {
   saveState();
   renderHud();
-  $("#story-body").innerHTML = `<div class="card">${html}</div>`;
+  const [tone, tagIcon] = SCREEN_STYLE[state.screen] || ["default", ""];
+  // nhãn đầu tiên của thẻ được gắn icon của màn
+  html = html.replace('<span class="tag">', `<span class="tag">${icon(tagIcon, 14)}`);
+  $("#story-body").innerHTML = `<div class="card tone-${tone}">${html}</div>`;
   $("#story-body").scrollTop = 0;
   setStoryCollapsed(false);
 }

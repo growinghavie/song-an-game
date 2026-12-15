@@ -257,6 +257,221 @@ tr.total td { font-weight: 800; border: 0; }
 .title-card { background: var(--sun); color: #10201f; border-radius: 18px; padding: 14px; margin: -4px 0 14px; }
 .title-card .title-name { font-size: 30px; font-weight: 800; line-height: 1.1; }
 </style>
+  <style>
+/* Lớp trang trí: màu nhấn theo màn, kính mờ, bóng đổ, icon, hiệu ứng.
+   Bỏ file này đi thì game vẫn chạy với giao diện phẳng ở components.css */
+
+:root {
+  --grad-accent: linear-gradient(135deg, #ff5a3c 0%, #ff8a3d 100%);
+  --grad-ok: linear-gradient(135deg, #17a673 0%, #34d399 100%);
+  --grad-gold: linear-gradient(135deg, #ffe066 0%, #ffd23f 45%, #ffb703 100%);
+  --glass: rgba(10, 30, 29, .72);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 24px 48px -16px rgba(16, 32, 31, .45), 0 4px 12px rgba(16, 32, 31, .08);
+}
+
+/* màu nhấn của từng màn (đặt ở showCard) */
+.tone-default, .tone-month { --tone: #ff5a3c; }
+.tone-money { --tone: #17a673; }
+.tone-map { --tone: #14b8a6; }
+.tone-danger { --tone: #e11d48; }
+.tone-bill { --tone: #3b82f6; }
+.tone-summary { --tone: #f59e0b; }
+.tone-gold { --tone: #f5b400; }
+.tone-quiz { --tone: #8b5cf6; }
+
+h1, h2 { letter-spacing: -.02em; }
+.icon { flex: none; vertical-align: -3px; }
+
+/* ---------- thẻ câu chuyện ---------- */
+.card {
+  position: relative; overflow: clip;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid color-mix(in srgb, var(--card) 60%, transparent);
+  box-shadow: var(--shadow-card); border-radius: 24px;
+}
+#story-body > .card::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 5px;
+  background: linear-gradient(90deg, var(--tone), color-mix(in srgb, var(--tone) 40%, #ffd23f));
+}
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+  background: color-mix(in srgb, var(--tone, #ffd23f) 15%, transparent);
+  color: color-mix(in srgb, var(--tone, #10201f) 75%, var(--ink));
+  font-size: 12.5px; letter-spacing: .01em;
+}
+.package .tag, #insurance-content .tag { --tone: #17a673; }
+
+/* ---------- nút ---------- */
+.btn {
+  position: relative; border-radius: 16px; transition: transform .12s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+}
+.btn:not(.secondary) {
+  background: var(--grad-accent);
+  box-shadow: 0 10px 20px -8px rgba(255, 90, 60, .65), 0 1px 0 rgba(255, 255, 255, .25) inset;
+}
+/* mũi tên cho nút đi tiếp */
+.btn:not(.secondary):not(.option):not([disabled]) { padding-right: 46px; }
+.btn:not(.secondary):not(.option):not([disabled])::after {
+  content: ""; position: absolute; right: 16px; top: 50%; width: 20px; height: 20px; margin-top: -10px;
+  background: currentColor; transition: transform .2s ease;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.btn:not(.secondary):not([disabled]):hover::after { transform: translateX(3px); }
+.btn.secondary { background: var(--card); border: 1.5px solid var(--line); }
+.btn.secondary:not([disabled]):hover { border-color: color-mix(in srgb, var(--tone, #ff5a3c) 50%, var(--line)); box-shadow: 0 6px 16px -8px rgba(16, 32, 31, .3); }
+.btn:not([disabled]):hover { transform: translateY(-1px); filter: none; }
+.btn:not([disabled]):active { transform: translateY(0) scale(.985); }
+
+/* nút có icon: lựa chọn tháng, nơi điều trị, cách trả nợ */
+.btn.choice, .btn.option { display: flex; align-items: center; gap: 12px; }
+.btn.choice { border-left-width: 1.5px; }
+.choice-text { flex: 1; }
+.choice-icon {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; flex: none;
+  background: color-mix(in srgb, var(--pillar, var(--tone, #ff5a3c)) 18%, transparent);
+  color: color-mix(in srgb, var(--pillar, var(--tone, #ff5a3c)) 80%, var(--ink));
+}
+.btn:not(.secondary) .choice-icon { background: rgba(255, 255, 255, .22); color: #fff; }
+.btn.choice:not([disabled]):hover { border-color: var(--pillar); }
+.pillar-chip { color: color-mix(in srgb, var(--pillar) 70%, var(--ink)); }
+
+/* ---------- chip chọn ---------- */
+.chip { transition: all .15s ease; font-weight: 600; }
+.chip:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.chip[aria-pressed=true] { background: var(--grad-accent); border-color: transparent; box-shadow: 0 6px 14px -6px rgba(255, 90, 60, .7); }
+input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+
+/* ---------- hộp kiến thức, chi trả, chị An ---------- */
+.knowledge {
+  display: flex; gap: 10px; align-items: flex-start; border: 1px solid color-mix(in srgb, #ffd23f 45%, transparent);
+  border-left-width: 1px; border-radius: 14px; background: color-mix(in srgb, #ffd23f 12%, var(--card));
+}
+.knowledge .icon { color: #d49b00; margin-top: 3px; }
+.knowledge.good { border-color: color-mix(in srgb, var(--ok) 45%, transparent); background: color-mix(in srgb, var(--ok) 10%, var(--card)); }
+.knowledge.good .icon { color: var(--ok); }
+.knowledge.bad { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 9%, var(--card)); }
+.knowledge.bad .icon { color: var(--accent); }
+.payout {
+  display: flex; align-items: center; gap: 10px; background: var(--grad-ok);
+  box-shadow: 0 10px 20px -8px rgba(23, 166, 115, .6);
+}
+.assistant {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, var(--card)), var(--soft));
+  border: 1px solid var(--line); border-radius: 18px 18px 18px 6px;
+}
+.assistant > svg { box-shadow: 0 4px 10px -4px rgba(255, 90, 60, .6); border-radius: 50%; }
+
+/* ---------- hóa đơn ---------- */
+.bill-bar { height: 14px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05); }
+.bill-bar i { transform-origin: left; animation: grow .7s ease both; }
+.bill-bar i:nth-child(2) { animation-delay: .15s; }
+.bill-bar i:nth-child(3) { animation-delay: .3s; }
+@keyframes grow { from { transform: scaleX(0); } }
+.bill-pay { background: color-mix(in srgb, var(--accent) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+.bill-missed { background: color-mix(in srgb, var(--ok) 7%, var(--card)); }
+.bill-details[open] summary { margin-bottom: 4px; }
+
+/* ---------- tổng kết năm ---------- */
+.title-card {
+  position: relative; background: var(--grad-gold); padding: 18px 16px 14px; margin-top: 2px;
+  box-shadow: 0 14px 28px -12px rgba(245, 180, 0, .8);
+}
+.title-trophy {
+  position: absolute; right: 14px; top: 14px; width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(255, 255, 255, .5); color: #8a5a00;
+  animation: pop .6s ease .2s both;
+}
+.title-label { font-size: 13px; font-weight: 600; opacity: .75; }
+.title-card .title-name { padding-right: 60px; margin: 2px 0 6px; }
+.money-badge { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.money-badge .icon { align-self: center; }
+.final-stat { display: grid; justify-items: center; gap: 2px; border-top: 0; background: color-mix(in srgb, var(--pillar) 12%, var(--card)); }
+.final-stat .icon { color: color-mix(in srgb, var(--pillar) 80%, var(--ink)); }
+
+/* ---------- HUD ---------- */
+#hud {
+  background: var(--glass); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 18px 36px -16px rgba(0, 0, 0, .5); border-radius: 20px;
+}
+.hud-wallet-box { display: flex; align-items: center; gap: 10px; }
+.hud-wallet-icon {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px;
+  background: var(--grad-gold); color: #10201f; flex: none;
+}
+#hud .hud-label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
+#hud .hud-wallet { font-variant-numeric: tabular-nums; line-height: 1.15; }
+#hud .hud-month { display: grid; justify-items: end; gap: 4px; font-weight: 600; }
+.month-track { display: flex; gap: 2px; }
+.month-track i { width: 6px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .2); }
+.month-track i.done { background: var(--sun); }
+#hud .hud-insurance {
+  display: inline-flex; align-items: center; gap: 6px; background: var(--grad-gold);
+  box-shadow: 0 6px 14px -6px rgba(255, 210, 63, .8); transition: transform .12s ease;
+}
+#hud .hud-insurance:hover { transform: translateY(-1px); }
+.stat .icon { color: var(--pillar); margin-right: 3px; vertical-align: -2px; }
+.stat i { height: 5px; }
+.stat b { background: linear-gradient(90deg, color-mix(in srgb, var(--pillar) 70%, #fff), var(--pillar)); }
+#hud-goal { border-radius: 10px; display: flex; align-items: center; gap: 6px; }
+
+/* ---------- thông báo, nút thu gọn, hướng dẫn ---------- */
+#toast {
+  border: 0; border-radius: 999px; padding: 9px 18px; background: var(--glass); color: #fff;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 210, 63, .5); font-weight: 600;
+}
+#story-toggle, #controls-help {
+  background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, .1); border-radius: 999px;
+}
+#controls-help { padding: 8px 14px; }
+
+/* ---------- bảng bảo hiểm ---------- */
+#insurance-sheet { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+#insurance-sheet .card { animation: sheet-up .3s ease; --tone: #17a673; }
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
+.package { transition: border-color .2s ease, box-shadow .2s ease; background: var(--card); }
+.package:hover { border-color: color-mix(in srgb, var(--ok) 50%, var(--line)); box-shadow: 0 8px 18px -10px rgba(16, 32, 31, .3); }
+.package.owned { background: color-mix(in srgb, var(--ok) 7%, var(--card)); }
+
+/* thanh cuộn mảnh */
+#story-body, #insurance-sheet .card { scrollbar-width: thin; scrollbar-color: rgba(16, 32, 31, .25) transparent; }
+
+/* HUD rộng hơn, chỉ số xếp 2 cột cho đủ chỗ icon + tên + số */
+#hud { width: 400px; }
+#hud .hud-top { gap: 12px; }
+#hud .hud-insurance { white-space: nowrap; flex: none; }
+#hud .hud-month { margin-left: auto; white-space: nowrap; }
+#hud .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin-top: 10px; }
+.stat { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 5px; font-size: 12.5px; }
+.stat .icon { margin: 0; }
+.stat-label { opacity: .9; }
+.stat-value { justify-self: end; }
+.stat i { grid-column: 1 / -1; }
+@media (max-width: 820px) {
+  #hud { width: auto; }
+  #hud .hud-wallet { font-size: 18px; }
+  .hud-wallet-icon { width: 32px; height: 32px; }
+  #hud .stats { gap: 4px 14px; margin-top: 8px; }
+  .stat { font-size: 12px; }
+}
+
+/* tháng hiện tại thành một dòng riêng phía trên ví tiền, để ví và nút Bảo hiểm không chen nhau */
+#hud .hud-top { flex-wrap: wrap; row-gap: 8px; }
+#hud .hud-month {
+  order: -1; width: 100%; margin: 0; display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .9;
+}
+.month-track { gap: 3px; }
+.month-track i { width: 14px; height: 5px; }
+.hud-wallet-box { flex: none; }
+#hud .hud-insurance { margin-left: auto; }
+.stat-delta { top: -1px; right: 26px; }
+@media (max-width: 820px) { .month-track i { width: 10px; } }
+.money-badge span { flex-basis: 100%; font-size: 13.5px; opacity: .85; }
+</style>
 </head>
 <body>
   <!-- Thế giới 3D và hiệu ứng phủ lên -->
@@ -269,9 +484,10 @@ tr.total td { font-weight: 800; border: 0; }
   <!-- HUD: ví tiền, tháng, chỉ số -->
   <header id="hud" hidden>
     <div class="hud-top">
-      <div><div class="hud-label">Ví tiền</div><div class="hud-wallet" id="hud-wallet">0đ</div></div>
+      <div class="hud-wallet-box"><span class="hud-wallet-icon" id="hud-wallet-icon"></span>
+        <div><div class="hud-label">Ví tiền</div><div class="hud-wallet" id="hud-wallet">0đ</div></div></div>
       <div class="hud-month" id="hud-month"></div>
-      <button class="hud-insurance" id="hud-insurance">Bảo hiểm</button>
+      <button class="hud-insurance" id="hud-insurance"><span id="hud-insurance-icon"></span>Bảo hiểm</button>
     </div>
     <div class="stats" id="hud-stats"></div>
     <div id="hud-goal"></div>
@@ -2250,6 +2466,896 @@ const GAME_DATA = {
 };
 </script>
   <script>
+// canvas-confetti 1.9.3, https://github.com/catdad/canvas-confetti, ISC License
+// canvas-confetti v1.9.3 built on 2024-04-30T22:19:17.794Z
+!(function (window, module) {
+// source content
+/* globals Map */
+
+(function main(global, module, isWorker, workerSize) {
+  var canUseWorker = !!(
+    global.Worker &&
+    global.Blob &&
+    global.Promise &&
+    global.OffscreenCanvas &&
+    global.OffscreenCanvasRenderingContext2D &&
+    global.HTMLCanvasElement &&
+    global.HTMLCanvasElement.prototype.transferControlToOffscreen &&
+    global.URL &&
+    global.URL.createObjectURL);
+
+  var canUsePaths = typeof Path2D === 'function' && typeof DOMMatrix === 'function';
+  var canDrawBitmap = (function () {
+    // this mostly supports ssr
+    if (!global.OffscreenCanvas) {
+      return false;
+    }
+
+    var canvas = new OffscreenCanvas(1, 1);
+    var ctx = canvas.getContext('2d');
+    ctx.fillRect(0, 0, 1, 1);
+    var bitmap = canvas.transferToImageBitmap();
+
+    try {
+      ctx.createPattern(bitmap, 'no-repeat');
+    } catch (e) {
+      return false;
+    }
+
+    return true;
+  })();
+
+  function noop() {}
+
+  // create a promise if it exists, otherwise, just
+  // call the function directly
+  function promise(func) {
+    var ModulePromise = module.exports.Promise;
+    var Prom = ModulePromise !== void 0 ? ModulePromise : global.Promise;
+
+    if (typeof Prom === 'function') {
+      return new Prom(func);
+    }
+
+    func(noop, noop);
+
+    return null;
+  }
+
+  var bitmapMapper = (function (skipTransform, map) {
+    // see https://github.com/catdad/canvas-confetti/issues/209
+    // creating canvases is actually pretty expensive, so we should create a
+    // 1:1 map for bitmap:canvas, so that we can animate the confetti in
+    // a performant manner, but also not store them forever so that we don't
+    // have a memory leak
+    return {
+      transform: function(bitmap) {
+        if (skipTransform) {
+          return bitmap;
+        }
+
+        if (map.has(bitmap)) {
+          return map.get(bitmap);
+        }
+
+        var canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0);
+
+        map.set(bitmap, canvas);
+
+        return canvas;
+      },
+      clear: function () {
+        map.clear();
+      }
+    };
+  })(canDrawBitmap, new Map());
+
+  var raf = (function () {
+    var TIME = Math.floor(1000 / 60);
+    var frame, cancel;
+    var frames = {};
+    var lastFrameTime = 0;
+
+    if (typeof requestAnimationFrame === 'function' && typeof cancelAnimationFrame === 'function') {
+      frame = function (cb) {
+        var id = Math.random();
+
+        frames[id] = requestAnimationFrame(function onFrame(time) {
+          if (lastFrameTime === time || lastFrameTime + TIME - 1 < time) {
+            lastFrameTime = time;
+            delete frames[id];
+
+            cb();
+          } else {
+            frames[id] = requestAnimationFrame(onFrame);
+          }
+        });
+
+        return id;
+      };
+      cancel = function (id) {
+        if (frames[id]) {
+          cancelAnimationFrame(frames[id]);
+        }
+      };
+    } else {
+      frame = function (cb) {
+        return setTimeout(cb, TIME);
+      };
+      cancel = function (timer) {
+        return clearTimeout(timer);
+      };
+    }
+
+    return { frame: frame, cancel: cancel };
+  }());
+
+  var getWorker = (function () {
+    var worker;
+    var prom;
+    var resolves = {};
+
+    function decorate(worker) {
+      function execute(options, callback) {
+        worker.postMessage({ options: options || {}, callback: callback });
+      }
+      worker.init = function initWorker(canvas) {
+        var offscreen = canvas.transferControlToOffscreen();
+        worker.postMessage({ canvas: offscreen }, [offscreen]);
+      };
+
+      worker.fire = function fireWorker(options, size, done) {
+        if (prom) {
+          execute(options, null);
+          return prom;
+        }
+
+        var id = Math.random().toString(36).slice(2);
+
+        prom = promise(function (resolve) {
+          function workerDone(msg) {
+            if (msg.data.callback !== id) {
+              return;
+            }
+
+            delete resolves[id];
+            worker.removeEventListener('message', workerDone);
+
+            prom = null;
+
+            bitmapMapper.clear();
+
+            done();
+            resolve();
+          }
+
+          worker.addEventListener('message', workerDone);
+          execute(options, id);
+
+          resolves[id] = workerDone.bind(null, { data: { callback: id }});
+        });
+
+        return prom;
+      };
+
+      worker.reset = function resetWorker() {
+        worker.postMessage({ reset: true });
+
+        for (var id in resolves) {
+          resolves[id]();
+          delete resolves[id];
+        }
+      };
+    }
+
+    return function () {
+      if (worker) {
+        return worker;
+      }
+
+      if (!isWorker && canUseWorker) {
+        var code = [
+          'var CONFETTI, SIZE = {}, module = {};',
+          '(' + main.toString() + ')(this, module, true, SIZE);',
+          'onmessage = function(msg) {',
+          '  if (msg.data.options) {',
+          '    CONFETTI(msg.data.options).then(function () {',
+          '      if (msg.data.callback) {',
+          '        postMessage({ callback: msg.data.callback });',
+          '      }',
+          '    });',
+          '  } else if (msg.data.reset) {',
+          '    CONFETTI && CONFETTI.reset();',
+          '  } else if (msg.data.resize) {',
+          '    SIZE.width = msg.data.resize.width;',
+          '    SIZE.height = msg.data.resize.height;',
+          '  } else if (msg.data.canvas) {',
+          '    SIZE.width = msg.data.canvas.width;',
+          '    SIZE.height = msg.data.canvas.height;',
+          '    CONFETTI = module.exports.create(msg.data.canvas);',
+          '  }',
+          '}',
+        ].join('\n');
+        try {
+          worker = new Worker(URL.createObjectURL(new Blob([code])));
+        } catch (e) {
+          // eslint-disable-next-line no-console
+          typeof console !== undefined && typeof console.warn === 'function' ? console.warn('🎊 Could not load worker', e) : null;
+
+          return null;
+        }
+
+        decorate(worker);
+      }
+
+      return worker;
+    };
+  })();
+
+  var defaults = {
+    particleCount: 50,
+    angle: 90,
+    spread: 45,
+    startVelocity: 45,
+    decay: 0.9,
+    gravity: 1,
+    drift: 0,
+    ticks: 200,
+    x: 0.5,
+    y: 0.5,
+    shapes: ['square', 'circle'],
+    zIndex: 100,
+    colors: [
+      '#26ccff',
+      '#a25afd',
+      '#ff5e7e',
+      '#88ff5a',
+      '#fcff42',
+      '#ffa62d',
+      '#ff36ff'
+    ],
+    // probably should be true, but back-compat
+    disableForReducedMotion: false,
+    scalar: 1
+  };
+
+  function convert(val, transform) {
+    return transform ? transform(val) : val;
+  }
+
+  function isOk(val) {
+    return !(val === null || val === undefined);
+  }
+
+  function prop(options, name, transform) {
+    return convert(
+      options && isOk(options[name]) ? options[name] : defaults[name],
+      transform
+    );
+  }
+
+  function onlyPositiveInt(number){
+    return number < 0 ? 0 : Math.floor(number);
+  }
+
+  function randomInt(min, max) {
+    // [min, max)
+    return Math.floor(Math.random() * (max - min)) + min;
+  }
+
+  function toDecimal(str) {
+    return parseInt(str, 16);
+  }
+
+  function colorsToRgb(colors) {
+    return colors.map(hexToRgb);
+  }
+
+  function hexToRgb(str) {
+    var val = String(str).replace(/[^0-9a-f]/gi, '');
+
+    if (val.length < 6) {
+        val = val[0]+val[0]+val[1]+val[1]+val[2]+val[2];
+    }
+
+    return {
+      r: toDecimal(val.substring(0,2)),
+      g: toDecimal(val.substring(2,4)),
+      b: toDecimal(val.substring(4,6))
+    };
+  }
+
+  function getOrigin(options) {
+    var origin = prop(options, 'origin', Object);
+    origin.x = prop(origin, 'x', Number);
+    origin.y = prop(origin, 'y', Number);
+
+    return origin;
+  }
+
+  function setCanvasWindowSize(canvas) {
+    canvas.width = document.documentElement.clientWidth;
+    canvas.height = document.documentElement.clientHeight;
+  }
+
+  function setCanvasRectSize(canvas) {
+    var rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+  }
+
+  function getCanvas(zIndex) {
+    var canvas = document.createElement('canvas');
+
+    canvas.style.position = 'fixed';
+    canvas.style.top = '0px';
+    canvas.style.left = '0px';
+    canvas.style.pointerEvents = 'none';
+    canvas.style.zIndex = zIndex;
+
+    return canvas;
+  }
+
+  function ellipse(context, x, y, radiusX, radiusY, rotation, startAngle, endAngle, antiClockwise) {
+    context.save();
+    context.translate(x, y);
+    context.rotate(rotation);
+    context.scale(radiusX, radiusY);
+    context.arc(0, 0, 1, startAngle, endAngle, antiClockwise);
+    context.restore();
+  }
+
+  function randomPhysics(opts) {
+    var radAngle = opts.angle * (Math.PI / 180);
+    var radSpread = opts.spread * (Math.PI / 180);
+
+    return {
+      x: opts.x,
+      y: opts.y,
+      wobble: Math.random() * 10,
+      wobbleSpeed: Math.min(0.11, Math.random() * 0.1 + 0.05),
+      velocity: (opts.startVelocity * 0.5) + (Math.random() * opts.startVelocity),
+      angle2D: -radAngle + ((0.5 * radSpread) - (Math.random() * radSpread)),
+      tiltAngle: (Math.random() * (0.75 - 0.25) + 0.25) * Math.PI,
+      color: opts.color,
+      shape: opts.shape,
+      tick: 0,
+      totalTicks: opts.ticks,
+      decay: opts.decay,
+      drift: opts.drift,
+      random: Math.random() + 2,
+      tiltSin: 0,
+      tiltCos: 0,
+      wobbleX: 0,
+      wobbleY: 0,
+      gravity: opts.gravity * 3,
+      ovalScalar: 0.6,
+      scalar: opts.scalar,
+      flat: opts.flat
+    };
+  }
+
+  function updateFetti(context, fetti) {
+    fetti.x += Math.cos(fetti.angle2D) * fetti.velocity + fetti.drift;
+    fetti.y += Math.sin(fetti.angle2D) * fetti.velocity + fetti.gravity;
+    fetti.velocity *= fetti.decay;
+
+    if (fetti.flat) {
+      fetti.wobble = 0;
+      fetti.wobbleX = fetti.x + (10 * fetti.scalar);
+      fetti.wobbleY = fetti.y + (10 * fetti.scalar);
+
+      fetti.tiltSin = 0;
+      fetti.tiltCos = 0;
+      fetti.random = 1;
+    } else {
+      fetti.wobble += fetti.wobbleSpeed;
+      fetti.wobbleX = fetti.x + ((10 * fetti.scalar) * Math.cos(fetti.wobble));
+      fetti.wobbleY = fetti.y + ((10 * fetti.scalar) * Math.sin(fetti.wobble));
+
+      fetti.tiltAngle += 0.1;
+      fetti.tiltSin = Math.sin(fetti.tiltAngle);
+      fetti.tiltCos = Math.cos(fetti.tiltAngle);
+      fetti.random = Math.random() + 2;
+    }
+
+    var progress = (fetti.tick++) / fetti.totalTicks;
+
+    var x1 = fetti.x + (fetti.random * fetti.tiltCos);
+    var y1 = fetti.y + (fetti.random * fetti.tiltSin);
+    var x2 = fetti.wobbleX + (fetti.random * fetti.tiltCos);
+    var y2 = fetti.wobbleY + (fetti.random * fetti.tiltSin);
+
+    context.fillStyle = 'rgba(' + fetti.color.r + ', ' + fetti.color.g + ', ' + fetti.color.b + ', ' + (1 - progress) + ')';
+
+    context.beginPath();
+
+    if (canUsePaths && fetti.shape.type === 'path' && typeof fetti.shape.path === 'string' && Array.isArray(fetti.shape.matrix)) {
+      context.fill(transformPath2D(
+        fetti.shape.path,
+        fetti.shape.matrix,
+        fetti.x,
+        fetti.y,
+        Math.abs(x2 - x1) * 0.1,
+        Math.abs(y2 - y1) * 0.1,
+        Math.PI / 10 * fetti.wobble
+      ));
+    } else if (fetti.shape.type === 'bitmap') {
+      var rotation = Math.PI / 10 * fetti.wobble;
+      var scaleX = Math.abs(x2 - x1) * 0.1;
+      var scaleY = Math.abs(y2 - y1) * 0.1;
+      var width = fetti.shape.bitmap.width * fetti.scalar;
+      var height = fetti.shape.bitmap.height * fetti.scalar;
+
+      var matrix = new DOMMatrix([
+        Math.cos(rotation) * scaleX,
+        Math.sin(rotation) * scaleX,
+        -Math.sin(rotation) * scaleY,
+        Math.cos(rotation) * scaleY,
+        fetti.x,
+        fetti.y
+      ]);
+
+      // apply the transform matrix from the confetti shape
+      matrix.multiplySelf(new DOMMatrix(fetti.shape.matrix));
+
+      var pattern = context.createPattern(bitmapMapper.transform(fetti.shape.bitmap), 'no-repeat');
+      pattern.setTransform(matrix);
+
+      context.globalAlpha = (1 - progress);
+      context.fillStyle = pattern;
+      context.fillRect(
+        fetti.x - (width / 2),
+        fetti.y - (height / 2),
+        width,
+        height
+      );
+      context.globalAlpha = 1;
+    } else if (fetti.shape === 'circle') {
+      context.ellipse ?
+        context.ellipse(fetti.x, fetti.y, Math.abs(x2 - x1) * fetti.ovalScalar, Math.abs(y2 - y1) * fetti.ovalScalar, Math.PI / 10 * fetti.wobble, 0, 2 * Math.PI) :
+        ellipse(context, fetti.x, fetti.y, Math.abs(x2 - x1) * fetti.ovalScalar, Math.abs(y2 - y1) * fetti.ovalScalar, Math.PI / 10 * fetti.wobble, 0, 2 * Math.PI);
+    } else if (fetti.shape === 'star') {
+      var rot = Math.PI / 2 * 3;
+      var innerRadius = 4 * fetti.scalar;
+      var outerRadius = 8 * fetti.scalar;
+      var x = fetti.x;
+      var y = fetti.y;
+      var spikes = 5;
+      var step = Math.PI / spikes;
+
+      while (spikes--) {
+        x = fetti.x + Math.cos(rot) * outerRadius;
+        y = fetti.y + Math.sin(rot) * outerRadius;
+        context.lineTo(x, y);
+        rot += step;
+
+        x = fetti.x + Math.cos(rot) * innerRadius;
+        y = fetti.y + Math.sin(rot) * innerRadius;
+        context.lineTo(x, y);
+        rot += step;
+      }
+    } else {
+      context.moveTo(Math.floor(fetti.x), Math.floor(fetti.y));
+      context.lineTo(Math.floor(fetti.wobbleX), Math.floor(y1));
+      context.lineTo(Math.floor(x2), Math.floor(y2));
+      context.lineTo(Math.floor(x1), Math.floor(fetti.wobbleY));
+    }
+
+    context.closePath();
+    context.fill();
+
+    return fetti.tick < fetti.totalTicks;
+  }
+
+  function animate(canvas, fettis, resizer, size, done) {
+    var animatingFettis = fettis.slice();
+    var context = canvas.getContext('2d');
+    var animationFrame;
+    var destroy;
+
+    var prom = promise(function (resolve) {
+      function onDone() {
+        animationFrame = destroy = null;
+
+        context.clearRect(0, 0, size.width, size.height);
+        bitmapMapper.clear();
+
+        done();
+        resolve();
+      }
+
+      function update() {
+        if (isWorker && !(size.width === workerSize.width && size.height === workerSize.height)) {
+          size.width = canvas.width = workerSize.width;
+          size.height = canvas.height = workerSize.height;
+        }
+
+        if (!size.width && !size.height) {
+          resizer(canvas);
+          size.width = canvas.width;
+          size.height = canvas.height;
+        }
+
+        context.clearRect(0, 0, size.width, size.height);
+
+        animatingFettis = animatingFettis.filter(function (fetti) {
+          return updateFetti(context, fetti);
+        });
+
+        if (animatingFettis.length) {
+          animationFrame = raf.frame(update);
+        } else {
+          onDone();
+        }
+      }
+
+      animationFrame = raf.frame(update);
+      destroy = onDone;
+    });
+
+    return {
+      addFettis: function (fettis) {
+        animatingFettis = animatingFettis.concat(fettis);
+
+        return prom;
+      },
+      canvas: canvas,
+      promise: prom,
+      reset: function () {
+        if (animationFrame) {
+          raf.cancel(animationFrame);
+        }
+
+        if (destroy) {
+          destroy();
+        }
+      }
+    };
+  }
+
+  function confettiCannon(canvas, globalOpts) {
+    var isLibCanvas = !canvas;
+    var allowResize = !!prop(globalOpts || {}, 'resize');
+    var hasResizeEventRegistered = false;
+    var globalDisableForReducedMotion = prop(globalOpts, 'disableForReducedMotion', Boolean);
+    var shouldUseWorker = canUseWorker && !!prop(globalOpts || {}, 'useWorker');
+    var worker = shouldUseWorker ? getWorker() : null;
+    var resizer = isLibCanvas ? setCanvasWindowSize : setCanvasRectSize;
+    var initialized = (canvas && worker) ? !!canvas.__confetti_initialized : false;
+    var preferLessMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion)').matches;
+    var animationObj;
+
+    function fireLocal(options, size, done) {
+      var particleCount = prop(options, 'particleCount', onlyPositiveInt);
+      var angle = prop(options, 'angle', Number);
+      var spread = prop(options, 'spread', Number);
+      var startVelocity = prop(options, 'startVelocity', Number);
+      var decay = prop(options, 'decay', Number);
+      var gravity = prop(options, 'gravity', Number);
+      var drift = prop(options, 'drift', Number);
+      var colors = prop(options, 'colors', colorsToRgb);
+      var ticks = prop(options, 'ticks', Number);
+      var shapes = prop(options, 'shapes');
+      var scalar = prop(options, 'scalar');
+      var flat = !!prop(options, 'flat');
+      var origin = getOrigin(options);
+
+      var temp = particleCount;
+      var fettis = [];
+
+      var startX = canvas.width * origin.x;
+      var startY = canvas.height * origin.y;
+
+      while (temp--) {
+        fettis.push(
+          randomPhysics({
+            x: startX,
+            y: startY,
+            angle: angle,
+            spread: spread,
+            startVelocity: startVelocity,
+            color: colors[temp % colors.length],
+            shape: shapes[randomInt(0, shapes.length)],
+            ticks: ticks,
+            decay: decay,
+            gravity: gravity,
+            drift: drift,
+            scalar: scalar,
+            flat: flat
+          })
+        );
+      }
+
+      // if we have a previous canvas already animating,
+      // add to it
+      if (animationObj) {
+        return animationObj.addFettis(fettis);
+      }
+
+      animationObj = animate(canvas, fettis, resizer, size , done);
+
+      return animationObj.promise;
+    }
+
+    function fire(options) {
+      var disableForReducedMotion = globalDisableForReducedMotion || prop(options, 'disableForReducedMotion', Boolean);
+      var zIndex = prop(options, 'zIndex', Number);
+
+      if (disableForReducedMotion && preferLessMotion) {
+        return promise(function (resolve) {
+          resolve();
+        });
+      }
+
+      if (isLibCanvas && animationObj) {
+        // use existing canvas from in-progress animation
+        canvas = animationObj.canvas;
+      } else if (isLibCanvas && !canvas) {
+        // create and initialize a new canvas
+        canvas = getCanvas(zIndex);
+        document.body.appendChild(canvas);
+      }
+
+      if (allowResize && !initialized) {
+        // initialize the size of a user-supplied canvas
+        resizer(canvas);
+      }
+
+      var size = {
+        width: canvas.width,
+        height: canvas.height
+      };
+
+      if (worker && !initialized) {
+        worker.init(canvas);
+      }
+
+      initialized = true;
+
+      if (worker) {
+        canvas.__confetti_initialized = true;
+      }
+
+      function onResize() {
+        if (worker) {
+          // TODO this really shouldn't be immediate, because it is expensive
+          var obj = {
+            getBoundingClientRect: function () {
+              if (!isLibCanvas) {
+                return canvas.getBoundingClientRect();
+              }
+            }
+          };
+
+          resizer(obj);
+
+          worker.postMessage({
+            resize: {
+              width: obj.width,
+              height: obj.height
+            }
+          });
+          return;
+        }
+
+        // don't actually query the size here, since this
+        // can execute frequently and rapidly
+        size.width = size.height = null;
+      }
+
+      function done() {
+        animationObj = null;
+
+        if (allowResize) {
+          hasResizeEventRegistered = false;
+          global.removeEventListener('resize', onResize);
+        }
+
+        if (isLibCanvas && canvas) {
+          if (document.body.contains(canvas)) {
+            document.body.removeChild(canvas); 
+          }
+          canvas = null;
+          initialized = false;
+        }
+      }
+
+      if (allowResize && !hasResizeEventRegistered) {
+        hasResizeEventRegistered = true;
+        global.addEventListener('resize', onResize, false);
+      }
+
+      if (worker) {
+        return worker.fire(options, size, done);
+      }
+
+      return fireLocal(options, size, done);
+    }
+
+    fire.reset = function () {
+      if (worker) {
+        worker.reset();
+      }
+
+      if (animationObj) {
+        animationObj.reset();
+      }
+    };
+
+    return fire;
+  }
+
+  // Make default export lazy to defer worker creation until called.
+  var defaultFire;
+  function getDefaultFire() {
+    if (!defaultFire) {
+      defaultFire = confettiCannon(null, { useWorker: true, resize: true });
+    }
+    return defaultFire;
+  }
+
+  function transformPath2D(pathString, pathMatrix, x, y, scaleX, scaleY, rotation) {
+    var path2d = new Path2D(pathString);
+
+    var t1 = new Path2D();
+    t1.addPath(path2d, new DOMMatrix(pathMatrix));
+
+    var t2 = new Path2D();
+    // see https://developer.mozilla.org/en-US/docs/Web/API/DOMMatrix/DOMMatrix
+    t2.addPath(t1, new DOMMatrix([
+      Math.cos(rotation) * scaleX,
+      Math.sin(rotation) * scaleX,
+      -Math.sin(rotation) * scaleY,
+      Math.cos(rotation) * scaleY,
+      x,
+      y
+    ]));
+
+    return t2;
+  }
+
+  function shapeFromPath(pathData) {
+    if (!canUsePaths) {
+      throw new Error('path confetti are not supported in this browser');
+    }
+
+    var path, matrix;
+
+    if (typeof pathData === 'string') {
+      path = pathData;
+    } else {
+      path = pathData.path;
+      matrix = pathData.matrix;
+    }
+
+    var path2d = new Path2D(path);
+    var tempCanvas = document.createElement('canvas');
+    var tempCtx = tempCanvas.getContext('2d');
+
+    if (!matrix) {
+      // attempt to figure out the width of the path, up to 1000x1000
+      var maxSize = 1000;
+      var minX = maxSize;
+      var minY = maxSize;
+      var maxX = 0;
+      var maxY = 0;
+      var width, height;
+
+      // do some line skipping... this is faster than checking
+      // every pixel and will be mostly still correct
+      for (var x = 0; x < maxSize; x += 2) {
+        for (var y = 0; y < maxSize; y += 2) {
+          if (tempCtx.isPointInPath(path2d, x, y, 'nonzero')) {
+            minX = Math.min(minX, x);
+            minY = Math.min(minY, y);
+            maxX = Math.max(maxX, x);
+            maxY = Math.max(maxY, y);
+          }
+        }
+      }
+
+      width = maxX - minX;
+      height = maxY - minY;
+
+      var maxDesiredSize = 10;
+      var scale = Math.min(maxDesiredSize/width, maxDesiredSize/height);
+
+      matrix = [
+        scale, 0, 0, scale,
+        -Math.round((width/2) + minX) * scale,
+        -Math.round((height/2) + minY) * scale
+      ];
+    }
+
+    return {
+      type: 'path',
+      path: path,
+      matrix: matrix
+    };
+  }
+
+  function shapeFromText(textData) {
+    var text,
+        scalar = 1,
+        color = '#000000',
+        // see https://nolanlawson.com/2022/04/08/the-struggle-of-using-native-emoji-on-the-web/
+        fontFamily = '"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "EmojiOne Color", "Android Emoji", "Twemoji Mozilla", "system emoji", sans-serif';
+
+    if (typeof textData === 'string') {
+      text = textData;
+    } else {
+      text = textData.text;
+      scalar = 'scalar' in textData ? textData.scalar : scalar;
+      fontFamily = 'fontFamily' in textData ? textData.fontFamily : fontFamily;
+      color = 'color' in textData ? textData.color : color;
+    }
+
+    // all other confetti are 10 pixels,
+    // so this pixel size is the de-facto 100% scale confetti
+    var fontSize = 10 * scalar;
+    var font = '' + fontSize + 'px ' + fontFamily;
+
+    var canvas = new OffscreenCanvas(fontSize, fontSize);
+    var ctx = canvas.getContext('2d');
+
+    ctx.font = font;
+    var size = ctx.measureText(text);
+    var width = Math.ceil(size.actualBoundingBoxRight + size.actualBoundingBoxLeft);
+    var height = Math.ceil(size.actualBoundingBoxAscent + size.actualBoundingBoxDescent);
+
+    var padding = 2;
+    var x = size.actualBoundingBoxLeft + padding;
+    var y = size.actualBoundingBoxAscent + padding;
+    width += padding + padding;
+    height += padding + padding;
+
+    canvas = new OffscreenCanvas(width, height);
+    ctx = canvas.getContext('2d');
+    ctx.font = font;
+    ctx.fillStyle = color;
+
+    ctx.fillText(text, x, y);
+
+    var scale = 1 / scalar;
+
+    return {
+      type: 'bitmap',
+      // TODO these probably need to be transfered for workers
+      bitmap: canvas.transferToImageBitmap(),
+      matrix: [scale, 0, 0, scale, -width * scale / 2, -height * scale / 2]
+    };
+  }
+
+  module.exports = function() {
+    return getDefaultFire().apply(this, arguments);
+  };
+  module.exports.reset = function() {
+    getDefaultFire().reset();
+  };
+  module.exports.create = confettiCannon;
+  module.exports.shapeFromPath = shapeFromPath;
+  module.exports.shapeFromText = shapeFromText;
+}((function () {
+  if (typeof window !== 'undefined') {
+    return window;
+  }
+
+  if (typeof self !== 'undefined') {
+    return self;
+  }
+
+  return this || {};
+})(), module, false));
+
+// end source content
+
+  window.confetti = module.exports;
+}(window, {}));
+</script>
+  <script>
 // Tiện ích nhỏ dùng ở mọi nơi
 
 /** Thiết bị cảm ứng (điện thoại, máy tính bảng) */
@@ -4151,6 +5257,19 @@ function syncWorldWithScreen(screen) {
 
   <!-- Giao diện -->
   <script>
+// File sinh tự động bởi tools/make-icons.js từ Lucide (https://lucide.dev, ISC License). Đừng sửa tay.
+const ICON_NODES = {"wallet":[["path",{"d":"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"}],["path",{"d":"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"}]],"coins":[["circle",{"cx":"8","cy":"8","r":"6"}],["path",{"d":"M18.09 10.37A6 6 0 1 1 10.34 18"}],["path",{"d":"M7 6h1v4"}],["path",{"d":"m16.71 13.88.7.71-2.82 2.82"}]],"briefcase":[["path",{"d":"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"}],["rect",{"width":"20","height":"14","x":"2","y":"6","rx":"2"}]],"heart-pulse":[["path",{"d":"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"}],["path",{"d":"M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"}]],"house-plus":[["path",{"d":"M13.22 2.416a2 2 0 0 0-2.511.057l-7 5.999A2 2 0 0 0 3 10v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7.354"}],["path",{"d":"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"}],["path",{"d":"M15 6h6"}],["path",{"d":"M18 3v6"}]],"shield-plus":[["path",{"d":"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"}],["path",{"d":"M9 12h6"}],["path",{"d":"M12 9v6"}]],"shield-check":[["path",{"d":"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"}],["path",{"d":"m9 12 2 2 4-4"}]],"arrow-right":[["path",{"d":"M5 12h14"}],["path",{"d":"m12 5 7 7-7 7"}]],"hospital":[["path",{"d":"M12 6v4"}],["path",{"d":"M14 14h-4"}],["path",{"d":"M14 18h-4"}],["path",{"d":"M14 8h-4"}],["path",{"d":"M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"}],["path",{"d":"M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18"}]],"building-2":[["path",{"d":"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"}],["path",{"d":"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"}],["path",{"d":"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"}],["path",{"d":"M10 6h4"}],["path",{"d":"M10 10h4"}],["path",{"d":"M10 14h4"}],["path",{"d":"M10 18h4"}]],"gem":[["path",{"d":"M6 3h12l4 6-10 13L2 9Z"}],["path",{"d":"M11 3 8 9l4 13 4-13-3-6"}],["path",{"d":"M2 9h20"}]],"trophy":[["path",{"d":"M6 9H4.5a2.5 2.5 0 0 1 0-5H6"}],["path",{"d":"M18 9h1.5a2.5 2.5 0 0 0 0-5H18"}],["path",{"d":"M4 22h16"}],["path",{"d":"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"}],["path",{"d":"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"}],["path",{"d":"M18 2H6v7a6 6 0 0 0 12 0V2Z"}]],"sparkles":[["path",{"d":"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"}],["path",{"d":"M20 3v4"}],["path",{"d":"M22 5h-4"}],["path",{"d":"M4 17v2"}],["path",{"d":"M5 18H3"}]],"calendar-days":[["path",{"d":"M8 2v4"}],["path",{"d":"M16 2v4"}],["rect",{"width":"18","height":"18","x":"3","y":"4","rx":"2"}],["path",{"d":"M3 10h18"}],["path",{"d":"M8 14h.01"}],["path",{"d":"M12 14h.01"}],["path",{"d":"M16 14h.01"}],["path",{"d":"M8 18h.01"}],["path",{"d":"M12 18h.01"}],["path",{"d":"M16 18h.01"}]],"receipt-text":[["path",{"d":"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"}],["path",{"d":"M14 8H8"}],["path",{"d":"M16 12H8"}],["path",{"d":"M13 16H8"}]],"party-popper":[["path",{"d":"M5.8 11.3 2 22l10.7-3.79"}],["path",{"d":"M4 3h.01"}],["path",{"d":"M22 8h.01"}],["path",{"d":"M15 2h.01"}],["path",{"d":"M22 20h.01"}],["path",{"d":"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"}],["path",{"d":"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17"}],["path",{"d":"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7"}],["path",{"d":"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"}]],"siren":[["path",{"d":"M7 18v-6a5 5 0 1 1 10 0v6"}],["path",{"d":"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"}],["path",{"d":"M21 12h1"}],["path",{"d":"M18.5 4.5 18 5"}],["path",{"d":"M2 12h1"}],["path",{"d":"M12 2v1"}],["path",{"d":"m4.929 4.929.707.707"}],["path",{"d":"M12 12v6"}]],"baby":[["path",{"d":"M9 12h.01"}],["path",{"d":"M15 12h.01"}],["path",{"d":"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"}],["path",{"d":"M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"}]],"users":[["path",{"d":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"}],["circle",{"cx":"9","cy":"7","r":"4"}],["path",{"d":"M22 21v-2a4 4 0 0 0-3-3.87"}],["path",{"d":"M16 3.13a4 4 0 0 1 0 7.75"}]],"lightbulb":[["path",{"d":"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"}],["path",{"d":"M9 18h6"}],["path",{"d":"M10 22h4"}]],"piggy-bank":[["path",{"d":"M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"}],["path",{"d":"M2 9v1c0 1.1.9 2 2 2h1"}],["path",{"d":"M16 11h.01"}]],"stethoscope":[["path",{"d":"M11 2v2"}],["path",{"d":"M5 2v2"}],["path",{"d":"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"}],["path",{"d":"M8 15a6 6 0 0 0 12 0v-3"}],["circle",{"cx":"20","cy":"10","r":"2"}]],"map-pin":[["path",{"d":"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"}],["circle",{"cx":"12","cy":"10","r":"3"}]],"play":[["polygon",{"points":"6 3 20 12 6 21 6 3"}]],"rotate-ccw":[["path",{"d":"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"}],["path",{"d":"M3 3v5h5"}]],"download":[["path",{"d":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}],["polyline",{"points":"7 10 12 15 17 10"}],["line",{"x1":"12","x2":"12","y1":"15","y2":"3"}]],"gamepad-2":[["line",{"x1":"6","x2":"10","y1":"11","y2":"11"}],["line",{"x1":"8","x2":"8","y1":"9","y2":"13"}],["line",{"x1":"15","x2":"15.01","y1":"12","y2":"12"}],["line",{"x1":"18","x2":"18.01","y1":"10","y2":"10"}],["path",{"d":"M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"}]],"hand-coins":[["path",{"d":"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"}],["path",{"d":"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"}],["path",{"d":"m2 16 6 6"}],["circle",{"cx":"16","cy":"9","r":"2.9"}],["circle",{"cx":"6","cy":"5","r":"3"}]],"clock":[["circle",{"cx":"12","cy":"12","r":"10"}],["polyline",{"points":"12 6 12 12 16 14"}]],"triangle-alert":[["path",{"d":"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"}],["path",{"d":"M12 9v4"}],["path",{"d":"M12 17h.01"}]],"house":[["path",{"d":"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"}],["path",{"d":"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"}]],"ban":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"m4.9 4.9 14.2 14.2"}]],"banknote":[["rect",{"width":"20","height":"12","x":"2","y":"6","rx":"2"}],["circle",{"cx":"12","cy":"12","r":"2"}],["path",{"d":"M6 12h.01M18 12h.01"}]],"moon":[["path",{"d":"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"}]],"x":[["path",{"d":"M18 6 6 18"}],["path",{"d":"m6 6 12 12"}]],"zap":[["path",{"d":"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"}]],"heart":[["path",{"d":"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"}]],"utensils":[["path",{"d":"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"}],["path",{"d":"M7 2v20"}],["path",{"d":"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"}]],"bike":[["circle",{"cx":"18.5","cy":"17.5","r":"3.5"}],["circle",{"cx":"5.5","cy":"17.5","r":"3.5"}],["circle",{"cx":"15","cy":"5","r":"1"}],["path",{"d":"M12 17.5V14l-3-3 4-3 2 3h2"}]],"plane":[["path",{"d":"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"}]],"smile":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M8 14s1.5 2 4 2 4-2 4-2"}],["line",{"x1":"9","x2":"9.01","y1":"9","y2":"9"}],["line",{"x1":"15","x2":"15.01","y1":"9","y2":"9"}]],"navigation":[["polygon",{"points":"3 11 22 2 13 21 11 13 3 11"}]],"check":[["path",{"d":"M20 6 9 17l-5-5"}]],"flame":[["path",{"d":"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"}]],"phone":[["path",{"d":"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"}]]};
+
+/** Trả về chuỗi SVG của một icon Lucide, ví dụ icon("wallet") */
+function icon(name, size = 18, className = "") {
+  const node = ICON_NODES[name];
+  if (!node) return "";
+  const children = node.map(([tag, attrs]) =>
+    "<" + tag + Object.entries(attrs).map(([k, v]) => " " + k + '="' + v + '"').join("") + "/>").join("");
+  return '<svg class="icon ' + className + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + children + "</svg>";
+}
+</script>
+  <script>
 // Các mảnh giao diện dùng chung: HUD, thẻ câu chuyện, chị An, thông báo, âm thanh
 
 const SCREENS_WITHOUT_HUD = ["intro", "setup", "troll"];
@@ -4170,6 +5289,21 @@ const DISCLAIMER_HTML = `<p class="disclaimer">Game demo phục vụ học tập
 const moneyRow = (label, amount, className = "") =>
   `<div class="row"><span>${label}</span><span class="${className}">${amount}</span></div>`;
 
+/** Icon cho 4 trụ cột, dùng ở HUD, nút lựa chọn, tổng kết năm */
+const PILLAR_ICONS = { tien_bac: "coins", cong_viec: "briefcase", suc_khoe: "heart-pulse", gia_dinh: "house-plus" };
+
+/** Pháo giấy khi được bảo hiểm trả tiền hoặc nhận danh hiệu (canvas-confetti) */
+function celebrate(big = false) {
+  if (typeof confetti !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#ffd23f", "#ff5a3c", "#17a673", "#60a5fa", "#f472b6"];
+  if (big) {
+    confetti({ particleCount: 140, spread: 100, origin: { x: 0.8, y: 0.35 }, colors, zIndex: 20 });
+    setTimeout(() => confetti({ particleCount: 80, spread: 120, origin: { x: 0.6, y: 0.3 }, colors, zIndex: 20 }), 350);
+  } else {
+    confetti({ particleCount: 60, spread: 70, origin: { x: 0.8, y: 0.5 }, colors, zIndex: 20, scalar: 0.8 });
+  }
+}
+
 function renderHud() {
   const visible = !SCREENS_WITHOUT_HUD.includes(state.screen);
   $("#hud").hidden = !visible;
@@ -4179,7 +5313,8 @@ function renderHud() {
 
   $("#hud-wallet").textContent = formatVnd(state.wallet);
   $("#hud-wallet").style.color = state.wallet < 0 ? "#ff9c88" : "#fff";
-  $("#hud-month").textContent = state.month === 0 ? "Tháng 0" : `Tháng ${state.month}/12`;
+  $("#hud-month").innerHTML = `<span>${state.month === 0 ? "Tháng 0" : `Tháng ${state.month}/12`}</span>
+    <span class="month-track">${Array.from({ length: 12 }, (_, i) => `<i class="${i < state.month ? "done" : ""}"></i>`).join("")}</span>`;
   renderStats();
 }
 
@@ -4189,7 +5324,7 @@ function renderStats() {
   const box = $("#hud-stats");
   if (!box.children.length) {
     box.innerHTML = Object.entries(PILLARS).map(([key, label]) =>
-      `<div class="stat stat-${key}"><span class="stat-label">${label}</span> <span class="stat-value"></span><em class="stat-delta"></em><i><b></b></i></div>`).join("");
+      `<div class="stat stat-${key}">${icon(PILLAR_ICONS[key], 13)}<span class="stat-label">${label}</span> <span class="stat-value"></span><em class="stat-delta"></em><i><b></b></i></div>`).join("");
   }
   for (const key of Object.keys(PILLARS)) {
     const el = box.querySelector(`.stat-${key}`), value = state.stats[key];
@@ -4208,11 +5343,27 @@ function renderStats() {
   shownStats = { ...state.stats };
 }
 
+/** Màu nhấn và icon của nhãn đầu thẻ, theo từng màn */
+const SCREEN_STYLE = {
+  month0: ["month", "calendar-days"],
+  payslip: ["money", "banknote"],
+  walk: ["map", "navigation"],
+  scene: ["month", "calendar-days"],
+  event: ["danger", "siren"],
+  bill: ["bill", "receipt-text"],
+  summary: ["summary", "piggy-bank"],
+  yearEnd: ["gold", "trophy"],
+  quiz: ["quiz", "gamepad-2"],
+};
+
 /** Hiện một thẻ mới trong bảng câu chuyện */
 function showCard(html) {
   saveState();
   renderHud();
-  $("#story-body").innerHTML = `<div class="card">${html}</div>`;
+  const [tone, tagIcon] = SCREEN_STYLE[state.screen] || ["default", ""];
+  // nhãn đầu tiên của thẻ được gắn icon của màn
+  html = html.replace('<span class="tag">', `<span class="tag">${icon(tagIcon, 14)}`);
+  $("#story-body").innerHTML = `<div class="card tone-${tone}">${html}</div>`;
   $("#story-body").scrollTop = 0;
   setStoryCollapsed(false);
 }
@@ -4472,7 +5623,7 @@ Screens.month0 = () => {
   showCard(`<span class="tag">Tháng 0</span>
     <h2>Chào ${escapeHtml(state.name)}, nhân viên Marketing tại ${escapeHtml(state.company)}</h2>
     <p>${family} Trong ví có ${formatVnd(state.wallet)} tiền tiết kiệm. Lương sẽ về đầu mỗi tháng, khoảng ${state.salaryTier} triệu.</p>
-    <div class="knowledge">Phòng nhân sự vừa gửi Thẻ BHYT do công ty đóng. Thẻ đã nằm trong ví của bạn.</div>
+    <div class="knowledge">${icon("shield-check", 16)}Phòng nhân sự vừa gửi Thẻ BHYT do công ty đóng. Thẻ đã nằm trong ví của bạn.</div>
     ${assistantSays(LINES.chao)}
     <button class="btn" id="next">Bắt đầu Tháng 1</button>`);
   onClick("#next", () => { state.month = 1; goTo("payslip"); });
@@ -4516,21 +5667,23 @@ Screens.scene = () => {
     <h2>${escapeHtml(month.title)}</h2>
     <p>${escapeHtml(personalize(month.scene[state.family]))}</p>
     <p class="muted choice-prompt">Tháng này bạn ưu tiên gì?</p>
-    ${choices.map((c, i) => `<button class="btn secondary choice pillar-${c.pillar}" data-choice="${i}">${escapeHtml(c.label)}<span class="pillar-chip">${PILLARS[c.pillar]} · ${PILLAR_PERKS[c.pillar].nut}</span></button>`).join("")}`);
+    ${choices.map((c, i) => `<button class="btn secondary choice pillar-${c.pillar}" data-choice="${i}"><span class="choice-icon">${icon(PILLAR_ICONS[c.pillar], 20)}</span><span class="choice-text">${escapeHtml(c.label)}<span class="pillar-chip">${PILLARS[c.pillar]} · ${PILLAR_PERKS[c.pillar].nut}</span></span></button>`).join("")}`);
   onClick("[data-choice]", (btn) => { applyChoice(choices[Number(btn.dataset.choice)]); goTo("event"); });
 };
 
 function hospitalOptions(event) {
-  if (event.patient !== "self") return `<button class="btn" data-route="${ROUTE.PUBLIC}">Vào bệnh viện công đúng tuyến</button>`;
-  return `<button class="btn" data-route="${ROUTE.PUBLIC}">Bệnh viện công đúng tuyến<small>Đưa Thẻ BHYT</small></button>
-    ${event.inpatient ? `<button class="btn secondary" data-route="${ROUTE.OFF_ROUTE}">Bệnh viện trung ương trái tuyến<small>BHYT chỉ trả 40% mức hưởng</small></button>` : ""}
-    <button class="btn secondary" data-route="${ROUTE.PRIVATE}">Bệnh viện tư<small>Nhanh, đẹp, giá gấp 1,6 lần</small></button>`;
+  const option = (route, iconName, label, note, primary = false) =>
+    `<button class="btn option ${primary ? "" : "secondary"}" data-route="${route}"><span class="choice-icon">${icon(iconName, 20)}</span><span class="choice-text">${label}${note ? `<small>${note}</small>` : ""}</span></button>`;
+  if (event.patient !== "self") return option(ROUTE.PUBLIC, "hospital", "Vào bệnh viện công đúng tuyến", "", true);
+  return option(ROUTE.PUBLIC, "hospital", "Bệnh viện công đúng tuyến", "Đưa Thẻ BHYT", true)
+    + (event.inpatient ? option(ROUTE.OFF_ROUTE, "building-2", "Bệnh viện trung ương trái tuyến", "BHYT chỉ trả 40% mức hưởng") : "")
+    + option(ROUTE.PRIVATE, "gem", "Bệnh viện tư", "Nhanh, đẹp, giá gấp 1,6 lần");
 }
 
 /** Giải thích vì sao viện phí tháng này nhẹ hơn hoặc nặng hơn */
 function costFactorNote(factor) {
-  if (factor < 1) return `<div class="knowledge good">Nhờ chọn Sức khỏe nên bệnh nhẹ hơn: viện phí -${Math.round((1 - factor) * 100)}%</div>`;
-  if (factor > 1) return `<div class="knowledge bad">Sức khỏe dưới 20 nên nằm viện lâu hơn: viện phí +${Math.round((factor - 1) * 100)}%</div>`;
+  if (factor < 1) return `<div class="knowledge good">${icon("sparkles", 16)}Nhờ chọn Sức khỏe nên bệnh nhẹ hơn: viện phí -${Math.round((1 - factor) * 100)}%</div>`;
+  if (factor > 1) return `<div class="knowledge bad">${icon("triangle-alert", 16)}Sức khỏe dưới 20 nên nằm viện lâu hơn: viện phí +${Math.round((factor - 1) * 100)}%</div>`;
   return "";
 }
 
@@ -4543,7 +5696,7 @@ Screens.event = () => {
   const effects = Object.keys(delta).filter((k) => delta[k])
     .map((k) => `<span class="${delta[k] < 0 ? "negative" : "positive"}">${PILLARS[k]} ${delta[k] > 0 ? "+" : ""}${delta[k]}</span>`)
     .join(" · ");
-  const trapNote = state.thisMonth.trap && month.trap_text ? `<div class="knowledge">${escapeHtml(month.trap_text)}</div>` : "";
+  const trapNote = state.thisMonth.trap && month.trap_text ? `<div class="knowledge bad">${icon("ban", 16)}${escapeHtml(month.trap_text)}</div>` : "";
 
   showCard(`<span class="tag">Biến cố</span>
     <h2>${event.patient === "parent" ? "Cuộc gọi từ quê" : "Vũ trụ ra tay"}</h2>
@@ -4558,7 +5711,10 @@ Screens.bill = () => {
   const event = eventFor(currentMonthData());
   if (!state.thisMonth.bill) {
     state.thisMonth.bill = resolveBill(event, state.thisMonth.route);
-    if (state.thisMonth.bill.payout) setTimeout(playPayoutSound, 300);
+    if (state.thisMonth.bill.payout) {
+      setTimeout(playPayoutSound, 300);
+      setTimeout(() => celebrate(), 250);
+    }
   }
   const bill = state.thisMonth.bill;
   const [medical, drug] = bill.columns;
@@ -4569,7 +5725,7 @@ Screens.bill = () => {
     ["Còn phải trả", "patient"],
   ];
   const payoutNote = bill.payout
-    ? `<div class="payout">${event.inpatient ? "Đã bảo lãnh viện phí" : "Ting ting! 2 ngày sau tiền về ví"} · Song An trả ${formatVnd(bill.paid)}</div>`
+    ? `<div class="payout">${icon("shield-check", 20)}${event.inpatient ? "Đã bảo lãnh viện phí" : "Ting ting! 2 ngày sau tiền về ví"} · Song An trả ${formatVnd(bill.paid)}</div>`
     : "";
 
   const total = sumBy(bill.columns, (c) => c.total);
@@ -4607,9 +5763,9 @@ Screens.summary = () => {
   const actions = m.debtOwed
     ? `${assistantSays(LINES.vi_am)}
        ${canBorrow()
-         ? `<button class="btn" data-debt="borrow">Vay ba má<small>Gia đình -10</small></button>`
-         : `<button class="btn" disabled>Vay ba má<small>Gia đình dưới 20, ba má không cho vay nữa</small></button>`}
-       <button class="btn secondary" data-debt="nightShift">Làm thêm ban đêm<small>Sức khỏe -10, tháng sau +${formatVnd(NIGHT_SHIFT_BONUS)}</small></button>`
+         ? `<button class="btn option" data-debt="borrow"><span class="choice-icon">${icon("users", 20)}</span><span class="choice-text">Vay ba má<small>Gia đình -10</small></span></button>`
+         : `<button class="btn option" disabled><span class="choice-icon">${icon("ban", 20)}</span><span class="choice-text">Vay ba má<small>Gia đình dưới 20, ba má không cho vay nữa</small></span></button>`}
+       <button class="btn option secondary" data-debt="nightShift"><span class="choice-icon">${icon("moon", 20)}</span><span class="choice-text">Làm thêm ban đêm<small>Sức khỏe -10, tháng sau +${formatVnd(NIGHT_SHIFT_BONUS)}</small></span></button>`
     : `<button class="btn" id="next">${nextLabel}</button>`;
 
   showCard(`<span class="tag">Tổng kết Tháng ${state.month}</span><h2>Tiền đi đâu hết rồi?</h2>
@@ -4617,9 +5773,9 @@ Screens.summary = () => {
     ${moneyRow("Viện phí tự trả", formatVnd(m.bill ? m.bill.youPay : 0))}
     ${moneyRow("<b>Sinh hoạt tháng này</b>", formatVnd(livingTotal))}
     ${moneyRow("<b>Số dư sang tháng sau</b>", m.debtOwed ? `Nợ ${formatVnd(m.debtOwed)}` : formatVnd(state.wallet), m.debtOwed ? "negative" : "")}
-    <div class="knowledge">${escapeHtml(eventFor(currentMonthData()).card)}</div>
+    <div class="knowledge">${icon("lightbulb", 16)}<span>${escapeHtml(eventFor(currentMonthData()).card)}</span></div>
     ${lowStat ? assistantSays(escapeHtml(fillTemplate(LINES.chi_so_thap, { chi_so: PILLARS[lowStat] }))) : ""}
-    ${Object.keys(PILLARS).filter((k) => isLow(k) && LOW_STAT[k]).map((k) => `<div class="knowledge bad">${escapeHtml(LOW_STAT[k].ghi_chu)}</div>`).join("")}
+    ${Object.keys(PILLARS).filter((k) => isLow(k) && LOW_STAT[k]).map((k) => `<div class="knowledge bad">${icon("triangle-alert", 16)}${escapeHtml(LOW_STAT[k].ghi_chu)}</div>`).join("")}
     ${actions}`);
 
   const next = () => goTo(advanceMonth() ? "yearEnd" : "payslip");
@@ -4755,9 +5911,10 @@ Screens.yearEnd = () => {
     : fillTemplate(LINES.cau_chua_co, { tiet_kiem: formatVnd(t.missedSavings) });
   const finalWallet = state.debt ? `Nợ ${formatVnd(state.debt)}` : formatVnd(state.wallet);
 
-  showCard(`<div class="title-card"><div class="muted" style="color:#10201f">Danh hiệu của ${escapeHtml(state.name)}</div>
+  setTimeout(() => celebrate(true), 300);
+  showCard(`<div class="title-card"><div class="title-trophy">${icon("trophy", 28)}</div><div class="title-label">Danh hiệu của ${escapeHtml(state.name)}</div>
       <div class="title-name">${escapeHtml(title.name)}</div><div>${escapeHtml(title.text)}</div>
-      <div class="money-badge"><b>${escapeHtml(badge.name)}</b> · ${escapeHtml(badge.text)}</div></div>
+      <div class="money-badge">${icon("hand-coins", 16)}<b>${escapeHtml(badge.name)}</b><span>${escapeHtml(badge.text)}</span></div></div>
     ${moneyRow("Tổng thu cả năm", formatVnd(t.income))}
     ${moneyRow("Chi sinh hoạt", formatVnd(t.living))}
     ${moneyRow("Xui rủi", formatVnd(t.badLuck))}
@@ -4769,7 +5926,7 @@ Screens.yearEnd = () => {
     ${moneyRow(`Song An ${SONG_AN_PACKAGES[packageIndex].name} <span class="muted">(viện công + BHYT)</span>`, formatVnd(premiumFor(state.age, packageIndex)), "positive")}
     ${moneyRow(`Thẻ Toàn Diện <span class="muted">(chỉ viện tư)</span>`, formatVnd(TOAN_DIEN.fee))}
     <h3 class="section-title">Chỉ số cuối năm</h3>
-    <div class="final-stats">${Object.entries(PILLARS).map(([k, label]) => `<div class="final-stat pillar-${k}"><b>${state.stats[k]}</b><span>${label}</span></div>`).join("")}</div>
+    <div class="final-stats">${Object.entries(PILLARS).map(([k, label]) => `<div class="final-stat pillar-${k}">${icon(PILLAR_ICONS[k], 18)}<b>${state.stats[k]}</b><span>${label}</span></div>`).join("")}</div>
     ${assistantSays(escapeHtml(fillTemplate(LINES.ket_thuc, { tu_tra: formatVnd(t.medical), cau_song_an: closing })))}
     <button class="btn secondary" id="share">Lưu thẻ tổng kết để khoe</button>
     <div id="share-area"></div>
@@ -4842,6 +5999,8 @@ function bindSwipe(card, onSwipe) {
 
 state = createState();
 bindInsurancePanel();
+$("#hud-wallet-icon").innerHTML = icon("wallet", 20);
+$("#hud-insurance-icon").innerHTML = icon("shield-plus", 16);
 $("#story-toggle").onclick = () => setStoryCollapsed(!$("#story").classList.contains("collapsed"));
 // nút đóng lời nhắn chị An (khung chị An được vẽ lại ở mỗi màn nên dùng event delegation)
 document.addEventListener("click", (e) => {

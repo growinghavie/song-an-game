@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
   <!-- Thế giới 3D và hiệu ứng phủ lên -->
@@ -22,9 +23,10 @@
   <!-- HUD: ví tiền, tháng, chỉ số -->
   <header id="hud" hidden>
     <div class="hud-top">
-      <div><div class="hud-label">Ví tiền</div><div class="hud-wallet" id="hud-wallet">0đ</div></div>
+      <div class="hud-wallet-box"><span class="hud-wallet-icon" id="hud-wallet-icon"></span>
+        <div><div class="hud-label">Ví tiền</div><div class="hud-wallet" id="hud-wallet">0đ</div></div></div>
       <div class="hud-month" id="hud-month"></div>
-      <button class="hud-insurance" id="hud-insurance">Bảo hiểm</button>
+      <button class="hud-insurance" id="hud-insurance"><span id="hud-insurance-icon"></span>Bảo hiểm</button>
     </div>
     <div class="stats" id="hud-stats"></div>
     <div id="hud-goal"></div>
@@ -43,6 +45,7 @@
 
   <!-- Dữ liệu và luật chơi -->
   <script src="js/data/game-data.js"></script>
+  <script src="js/vendor/confetti.js"></script>
   <script src="js/core/utils.js"></script>
   <script src="js/core/config.js"></script>
   <script src="js/core/state.js"></script>
@@ -67,6 +70,7 @@
   <script src="js/world/sync.js"></script>
 
   <!-- Giao diện -->
+  <script src="js/ui/icons.js"></script>
   <script src="js/ui/dom.js"></script>
   <script src="js/ui/insurance-panel.js"></script>
   <script src="js/ui/navigation.js"></script>

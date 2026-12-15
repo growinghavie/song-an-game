@@ -49,3 +49,11 @@ src/js/main.js                Khởi động
 - Đổi câu chuyện, biến cố, lời thoại → `data/song-an-game-data.json` rồi chạy `python3 build.py`
 - Thêm màn hình → thêm `Screens.tenMan = () => {...}` trong `src/js/ui/screens-*.js`
 - Thêm tòa nhà → tạo `src/js/world/buildings/ten.js` với `function buildTen(kit)`, gọi trong `initWorld()` và thêm thẻ script vào `src/index.html`
+
+## Thư viện giao diện (miễn phí)
+
+- [Lucide](https://lucide.dev) (ISC): bộ icon. Chỉ lấy những icon game dùng, lưu ở `src/js/ui/icons.js`. Muốn thêm icon: thêm tên vào `tools/make-icons.js`, chạy `npm i lucide@0.469.0 && node tools/make-icons.js`
+- [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC): pháo giấy khi Song An trả tiền và ở màn tổng kết năm, lưu ở `src/js/vendor/confetti.js`
+- Phần trang trí (màu theo màn, kính mờ, bóng đổ, nút có mũi tên) nằm riêng ở `src/css/theme.css`
+
+Cả hai thư viện được gộp sẵn vào `index.html`, không cần mạng để tải.

@@ -87,7 +87,7 @@ Screens.month0 = () => {
   showCard(`<span class="tag">Tháng 0</span>
     <h2>Chào ${escapeHtml(state.name)}, nhân viên Marketing tại ${escapeHtml(state.company)}</h2>
     <p>${family} Trong ví có ${formatVnd(state.wallet)} tiền tiết kiệm. Lương sẽ về đầu mỗi tháng, khoảng ${state.salaryTier} triệu.</p>
-    <div class="knowledge">Phòng nhân sự vừa gửi Thẻ BHYT do công ty đóng. Thẻ đã nằm trong ví của bạn.</div>
+    <div class="knowledge">${icon("shield-check", 16)}Phòng nhân sự vừa gửi Thẻ BHYT do công ty đóng. Thẻ đã nằm trong ví của bạn.</div>
     ${assistantSays(LINES.chao)}
     <button class="btn" id="next">Bắt đầu Tháng 1</button>`);
   onClick("#next", () => { state.month = 1; goTo("payslip"); });
