@@ -19,7 +19,8 @@ function startMonth() {
   badLuck.forEach((item) => state.usedBadLuck.push(item.id));
   const badLuckTotal = sumBy(badLuck, (item) => item.amount);
 
-  state.thisMonth = { month: state.month, salary, salaryCut, badLuck, debtPaid: state.debt, nightBonus: state.nightBonus };
+  const eventIndex = Math.floor(Math.random() * eventsFor(currentMonthData()).length); // bốc kịch bản biến cố
+  state.thisMonth = { month: state.month, eventIndex, salary, salaryCut, badLuck, debtPaid: state.debt, nightBonus: state.nightBonus };
   // ngủ bù cuối tuần: Sức khỏe hồi lại một chút
   for (const stat in MONTHLY_RECOVERY) {
     if (stat in state.stats) state.stats[stat] = clampStat(state.stats[stat] + MONTHLY_RECOVERY[stat]);
@@ -116,9 +117,12 @@ function dadBill(event) {
   return { bill, paid: 0, missed: billTotal(ifCovered, "insurer") * DAD.contributionShare, line };
 }
 
+/** Ca loại trừ: chọn phải bẫy (thể thao mạo hiểm, vượt đèn đỏ) hoặc biến cố thuộc danh sách loại trừ (stress, mất ngủ) */
+const isExcluded = (event) => !!(state.thisMonth.trap || event.excluded);
+
 /** Bệnh viện tư: Song An không trả, Thẻ Toàn Diện trả 80% nếu có */
 function privateBill(event) {
-  const toanDien = isCovered(state.insurance.toanDien, event.type, state.month) && !state.thisMonth.trap;
+  const toanDien = isCovered(state.insurance.toanDien, event.type, state.month) && !isExcluded(event);
   const bill = calculateBill(event.costs, { route: ROUTE.PRIVATE, toanDien });
   return { bill, paid: 0, missed: 0, line: LINES.benh_vien_tu + (toanDien ? " Thẻ Toàn Diện đã trả 80%." : "") };
 }
@@ -126,7 +130,7 @@ function privateBill(event) {
 /** Bệnh viện công đúng tuyến hoặc trái tuyến */
 function publicBill(event, route) {
   const card = state.insurance.songAn;
-  const covered = isCovered(card, event.type, state.month) && !state.thisMonth.trap;
+  const covered = isCovered(card, event.type, state.month) && !isExcluded(event);
   const limitKey = event.benefit === "hiem_ngheo" ? "critical" : "common";
   const limit = card ? SONG_AN_PACKAGES[card.packageIndex][limitKey + "Limit"] - state.usedLimit[limitKey] : 0;
   const bill = calculateBill(event.costs, { route, songAn: covered, limit });
@@ -142,7 +146,7 @@ function publicBill(event, route) {
   }
 
   // chưa được trả: tính thử "nếu có Song An" để hiện dòng nhắc nhẹ
-  if (state.thisMonth.trap) return { bill, paid: 0, missed: 0, line: LINES.loai_tru };
+  if (isExcluded(event)) return { bill, paid: 0, missed: 0, line: LINES.loai_tru };
   const ifCovered = calculateBill(event.costs, { route, songAn: true });
   const line = card
     ? fillTemplate(LINES.dang_cho, { thang_hieu_luc: card.month + waitMonthsFor(event.type) })

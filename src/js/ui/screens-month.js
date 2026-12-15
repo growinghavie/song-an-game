@@ -136,7 +136,7 @@ Screens.summary = () => {
     ${moneyRow("Viện phí tự trả", formatVnd(m.bill ? m.bill.youPay : 0))}
     ${moneyRow("<b>Sinh hoạt tháng này</b>", formatVnd(livingTotal))}
     ${moneyRow("<b>Số dư sang tháng sau</b>", m.debtOwed ? `Nợ ${formatVnd(m.debtOwed)}` : formatVnd(state.wallet), m.debtOwed ? "negative" : "")}
-    <div class="knowledge">${escapeHtml(currentMonthData().card)}</div>
+    <div class="knowledge">${escapeHtml(eventFor(currentMonthData()).card)}</div>
     ${lowStat ? assistantSays(escapeHtml(fillTemplate(LINES.chi_so_thap, { chi_so: PILLARS[lowStat] }))) : ""}
     ${Object.keys(PILLARS).filter((k) => isLow(k) && LOW_STAT[k]).map((k) => `<div class="knowledge bad">${escapeHtml(LOW_STAT[k].ghi_chu)}</div>`).join("")}
     ${actions}`);

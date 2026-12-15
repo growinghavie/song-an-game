@@ -11,3 +11,4 @@ Dữ liệu dùng trong code nằm ở `data/song-an-game-data.json`
 - `qr-vao-game.png`: mã QR vào game để đưa lên slide
 - `05-ke-hoach-cai-thien.md`: đánh giá game (có mô phỏng 200 lượt chơi) và kế hoạch cải thiện 3 giai đoạn
 - `06-thay-doi-luat-choi.md`: luật mới trong code (hồi phục, hệ quả chỉ số thấp, ưu đãi trụ cột, danh hiệu 2 phần) để cập nhật lại tài liệu luật chơi
+- `07-kich-ban-bien-co-moi.md`: 26 kịch bản biến cố mới (3 kịch bản mỗi tháng, bốc ngẫu nhiên), xui rủi và câu hỏi mini game mới

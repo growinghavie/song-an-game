@@ -4,7 +4,23 @@ const hasKids = () => state.family === FAMILY.PARENT;
 const currentMonthData = () => MONTHS[state.month - 1];
 
 const choicesFor = (month) => (hasKids() && month.choices_da_co_con) || month.choices;
-const eventFor = (month) => (hasKids() && month.event_da_co_con) || month.event;
+/** Mọi kịch bản biến cố có thể xảy ra trong tháng, phần tử đầu là kịch bản gốc */
+function eventsFor(month) {
+  return hasKids() && month.event_da_co_con
+    ? [month.event_da_co_con, ...(month.events_da_co_con_extra || [])]
+    : [month.event, ...(month.events_extra || [])];
+}
+
+/**
+ * Biến cố của tháng này. Mỗi tháng game bốc sẵn một kịch bản lúc phát lương (startMonth).
+ * Lựa chọn có bẫy (ví dụ vượt đèn đỏ) luôn dẫn tới kịch bản gốc, vì câu bẫy viết cho kịch bản đó.
+ */
+function eventFor(month) {
+  const events = eventsFor(month);
+  const m = state.thisMonth;
+  if (!m || m.month !== month.month || m.trap) return events[0];
+  return events[m.eventIndex] || events[0];
+}
 
 /** Đổi "chồng/vợ", "mẹ/bố" theo giới tính người chơi */
 function personalize(text) {

@@ -35,11 +35,17 @@ Screens.yearEnd = () => {
     ${DISCLAIMER_HTML}`);
   onClick("#again", startNewGame);
   onClick("#share", (btn) => { btn.remove(); showShareCard(title, badge); });
-  onClick("#quiz", () => { state.quiz = { index: 0, score: 0 }; goTo("quiz"); });
+  onClick("#quiz", () => { state.quiz = { index: 0, score: 0, order: pickQuizQuestions() }; goTo("quiz"); });
 };
 
+/** Bốc ngẫu nhiên vài câu trong kho mini game, mỗi lần chơi một bộ khác */
+function pickQuizQuestions() {
+  const order = DATA.mini_game.map((_, i) => i).sort(() => Math.random() - 0.5);
+  return order.slice(0, RULES.mini_game_so_cau);
+}
+
 Screens.quiz = () => {
-  const questions = DATA.mini_game;
+  const questions = state.quiz.order.map((i) => DATA.mini_game[i]);
   const { index, score } = state.quiz;
 
   if (index >= questions.length) {
