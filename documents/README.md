@@ -1,0 +1,9 @@
+# Tài liệu game Song An
+
+Xuất từ Claude Doc "Kịch bản game Song An": https://claude.ai/artifact/JDXbXd3YU2F7y5MBrqcoyQ
+
+- `01-kich-ban-game.md`: kịch bản tổng, nhân vật, bối cảnh, 4 gói Song An, biểu phí, cách tính BHYT
+- `02-requirement.md`: yêu cầu để code bản web demo (màn hình, luật tính, bảng requirement)
+- `03-noi-dung-va-luat-choi.md`: luật chơi, 12 tháng biến cố, kho xui rủi, danh hiệu, lời thoại chị An
+
+Dữ liệu dùng trong code nằm ở `data/song-an-game-data.json`
