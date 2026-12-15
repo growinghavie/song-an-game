@@ -150,6 +150,24 @@ input, select {
   display: table; margin-top: 6px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
   background: color-mix(in srgb, var(--pillar) 30%, transparent);
 }
+.knowledge.good { border-color: var(--ok); }
+.knowledge.bad { border-color: var(--accent); }
+.money-badge { margin-top: 10px; padding-top: 10px; border-top: 1.5px dashed rgba(16, 32, 31, .3); font-size: 14px; }
+
+/* hóa đơn: tổng, thanh ai trả bao nhiêu, số tiền của bạn */
+.bill-total, .bill-pay { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-variant-numeric: tabular-nums; }
+.bill-total b { font-size: 22px; }
+.bill-pay { margin-top: 14px; padding: 12px 14px; background: var(--soft); border-radius: 14px; }
+.bill-pay b { font-size: 26px; }
+.bill-bar { display: flex; height: 16px; border-radius: 99px; overflow: hidden; margin-top: 10px; gap: 2px; }
+.bill-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.bill-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+.part-bhyt { background: #60a5fa; }
+.part-insurer { background: var(--ok); }
+.part-you { background: var(--accent); }
+.bill-missed { margin: 10px 0 0; padding: 10px 12px; border: 1.5px dashed var(--ok); border-radius: 12px; font-size: 14px; }
+.bill-details { margin-top: 12px; font-size: 14px; }
+.bill-details summary { cursor: pointer; font-weight: 700; color: var(--mute); }
 .section-title { font-size: 15px; margin: 18px 0 2px; }
 .final-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
 .final-stat { background: var(--soft); border-radius: 12px; padding: 8px; text-align: center; border-top: 4px solid var(--pillar); }
@@ -307,10 +325,10 @@ const GAME_DATA = {
    },
    "da_co_con": {
     "an_uong": 20,
-    "nha_o": 22,
+    "nha_o": 21,
     "di_chuyen": 6,
-    "du_lich_concert": 5,
-    "con_cai": 27
+    "du_lich_concert": 4,
+    "con_cai": 21
    }
   },
   "sinh_hoat_nhieu": {
@@ -377,7 +395,43 @@ const GAME_DATA = {
   },
   "thang_0": "Sau khi tạo nhân vật: nhận lương tháng đầu, có Thẻ BHYT từ công ty, mở được mục Bảo hiểm. Không có biến cố",
   "xui_rui_cach": "Mỗi tháng bốc 1 khoản (30% cơ hội bốc 2), không lặp trong một lượt chơi. Tháng 0 không bốc",
-  "danh_hieu_cach": "Xét theo thứ tự từ trên xuống, lấy danh hiệu đầu tiên thỏa điều kiện"
+  "danh_hieu_cach": "Xét theo thứ tự từ trên xuống, lấy danh hiệu đầu tiên thỏa điều kiện",
+  "hoi_phuc_moi_thang": {
+   "suc_khoe": 8,
+   "ghi_chu": "Đầu mỗi tháng ngủ bù cuối tuần, Sức khỏe hồi lại một chút"
+  },
+  "uu_dai_tru_cot": {
+   "suc_khoe": {
+    "nut": "Biến cố nhẹ hơn, viện phí -30%",
+    "he_so_vien_phi": 0.7,
+    "ghi_chu": "Khỏe sẵn nên bệnh nhẹ hơn: Sức khỏe chỉ bị trừ một nửa, viện phí giảm 30%"
+   },
+   "tien_bac": {
+    "nut": "Có quỹ dự phòng, nợ -30%"
+   },
+   "cong_viec": {
+    "nut": "Nghỉ ốm không bị trừ điểm"
+   },
+   "gia_dinh": {
+    "nut": "Có người nhà chăm, Gia đình +5"
+   }
+  },
+  "chi_so_thap": {
+   "muc": 20,
+   "cong_viec": {
+    "tru_luong_phan_tram": 15,
+    "ghi_chu": "Công việc dưới 20: sếp trừ 15% lương tháng sau"
+   },
+   "gia_dinh": {
+    "khong_vay_duoc": true,
+    "ghi_chu": "Gia đình dưới 20: ba má không cho vay nữa, phải làm thêm ban đêm"
+   },
+   "suc_khoe": {
+    "he_so_vien_phi": 1.3,
+    "ghi_chu": "Sức khỏe dưới 20: cơ thể yếu, nằm viện lâu hơn, viện phí +30%"
+   }
+  },
+  "sinh_hoat_ghi_chu": "Bối cảnh có con: chồng/vợ cùng gánh tiền nhà và tiền con, nên phần của bạn thấp hơn"
  },
  "months": [
   {
@@ -1376,40 +1430,46 @@ const GAME_DATA = {
  ],
  "danh_hieu": [
   {
-   "id": "chien_than_ting_ting",
-   "name": "Chiến thần ting ting",
-   "dieu_kien": "Song An đã chi trả từ 5 lần trở lên",
-   "text": "Điện thoại bạn \"ting ting\" nhiều hơn tin nhắn crush"
-  },
-  {
-   "id": "nguoi_lon_tu_lo",
-   "name": "Người lớn tự lo",
-   "dieu_kien": "Có Song An từ Tháng 0 và ví cuối năm dương",
-   "text": "Năm nay vũ trụ quăng 12 biến cố, bạn vẫn còn tiền đi Tết"
-  },
-  {
-   "id": "con_no_quoc_dan",
-   "name": "Con nợ quốc dân",
-   "dieu_kien": "Ví âm từ 3 tháng trở lên",
-   "text": "Ba má, đồng nghiệp, bạn thân đều đã từng là chủ nợ của bạn"
-  },
-  {
-   "id": "dai_gia_vien_phi",
-   "name": "Đại gia viện phí",
-   "dieu_kien": "Tổng viện phí tự trả trên 15.000.000đ",
-   "text": "Bạn đã tài trợ cho bệnh viện một khoản đủ đi Đà Lạt 3 lần"
-  },
-  {
    "id": "workaholic_bo_bot",
    "name": "Workaholic bó bột",
    "dieu_kien": "Công việc từ 80 và Sức khỏe dưới 30",
    "text": "KPI xanh, cổ chân tím"
   },
   {
+   "id": "chua_lanh_nhan",
+   "name": "Thánh cân bằng",
+   "dieu_kien": "Cả 4 chỉ số từ 50 trở lên",
+   "text": "Deadline có, gym có, về quê có, ví vẫn còn. Dạy lớp đi"
+  },
+  {
    "id": "con_ngoan",
    "name": "Con ngoan quốc dân",
-   "dieu_kien": "Gia đình từ 80",
+   "dieu_kien": "Gia đình từ 80 và chọn Gia đình nhiều nhất",
    "text": "Ba má khoe bạn với cả xóm"
+  },
+  {
+   "id": "thanh_healthy",
+   "name": "Thánh healthy",
+   "dieu_kien": "Chọn Sức khỏe nhiều nhất và Sức khỏe từ 50",
+   "text": "Khởi động 10 phút trước cả khi leo thang lau quạt"
+  },
+  {
+   "id": "nhan_vien_xuat_sac",
+   "name": "Nhân viên của năm",
+   "dieu_kien": "Chọn Công việc nhiều nhất và Công việc từ 80",
+   "text": "Sếp đã thuộc lòng tên bạn, crush thì chưa"
+  },
+  {
+   "id": "ke_toan_doi_minh",
+   "name": "Kế toán đời mình",
+   "dieu_kien": "Chọn Tiền bạc nhiều nhất",
+   "text": "Từng đồng lương đều có file Excel riêng"
+  },
+  {
+   "id": "pin_yeu",
+   "name": "Pin yếu 1%",
+   "dieu_kien": "Sức khỏe cuối năm dưới 20",
+   "text": "Cơ thể đã gửi thông báo sạc pin 12 lần, bạn bấm \"để sau\" cả 12"
   },
   {
    "id": "nguoi_song_sot",
@@ -1460,6 +1520,38 @@ const GAME_DATA = {
    "q": "Nằm khoa dịch vụ của bệnh viện công, có trả không?",
    "a": true,
    "giai_thich": "Khoa dịch vụ, khoa yêu cầu của bệnh viện công vẫn được trả"
+  }
+ ],
+ "huy_hieu_tien": [
+  {
+   "id": "chien_than_ting_ting",
+   "name": "Chiến thần ting ting",
+   "dieu_kien": "Song An đã chi trả từ 5 lần trở lên",
+   "text": "Điện thoại bạn \"ting ting\" nhiều hơn tin nhắn crush"
+  },
+  {
+   "id": "nguoi_lon_tu_lo",
+   "name": "Người lớn tự lo",
+   "dieu_kien": "Có Song An và ví cuối năm dương",
+   "text": "Năm nay vũ trụ quăng 12 biến cố, bạn vẫn còn tiền đi Tết"
+  },
+  {
+   "id": "con_no_quoc_dan",
+   "name": "Con nợ quốc dân",
+   "dieu_kien": "Ví âm từ 3 tháng trở lên",
+   "text": "Ba má, đồng nghiệp, bạn thân đều đã từng là chủ nợ của bạn"
+  },
+  {
+   "id": "dai_gia_vien_phi",
+   "name": "Đại gia viện phí",
+   "dieu_kien": "Tổng viện phí tự trả trên 15.000.000đ",
+   "text": "Bạn đã tài trợ cho bệnh viện một khoản đủ đi Đà Lạt 3 lần"
+  },
+  {
+   "id": "vi_con_tho",
+   "name": "Ví còn thở",
+   "dieu_kien": "Mặc định",
+   "text": "Không giàu lên nhưng cũng chưa phải vay ai"
   }
  ]
 };
@@ -1550,6 +1642,10 @@ const ROUTE = { PUBLIC: "dung", OFF_ROUTE: "trai", PRIVATE: "tu" };
 
 const NIGHT_SHIFT_BONUS = 1_000_000;
 const SAVINGS_DEBT_RELIEF = 0.7; // chọn Tiền bạc trong tháng: nợ chỉ còn 70%
+const MONTHLY_RECOVERY = RULES.hoi_phuc_moi_thang;   // Sức khỏe hồi lại đầu mỗi tháng
+const PILLAR_PERKS = RULES.uu_dai_tru_cot;           // ưu đãi khi chọn từng trụ cột
+const LOW_STAT = RULES.chi_so_thap;                  // hệ quả khi chỉ số dưới ngưỡng
+const isLow = (stat) => state.stats[stat] < LOW_STAT.muc;
 </script>
   <script>
 // Trạng thái của một lượt chơi, lưu vào trình duyệt để tải lại trang vẫn chơi tiếp
@@ -1580,6 +1676,7 @@ function createState() {
     totals: {
       income: 0, living: 0, badLuck: 0, medical: 0,
       songAnPaid: 0, songAnClaims: 0, missedSavings: 0, negativeMonths: 0,
+      pillarPicks: { tien_bac: 0, cong_viec: 0, suc_khoe: 0, gia_dinh: 0 },
     },
     usedBadLuck: [],
     thisMonth: {},    // mọi thứ đã xảy ra trong tháng hiện tại
@@ -1716,7 +1813,10 @@ function buySongAnForDad() {
 // ---------- 1. Bảng lương ----------
 function startMonth() {
   const range = RULES.luong[state.salaryTier];
-  const salary = Math.round(randomBetween(range.min, range.max) / range.buoc) * range.buoc;
+  const baseSalary = Math.round(randomBetween(range.min, range.max) / range.buoc) * range.buoc;
+  // Công việc quá thấp: sếp trừ lương
+  const salaryCut = isLow("cong_viec") ? Math.round((baseSalary * LOW_STAT.cong_viec.tru_luong_phan_tram) / 100) : 0;
+  const salary = baseSalary - salaryCut;
 
   // bốc 1 khoản xui rủi (30% cơ hội bốc 2), không lặp trong một lượt chơi
   const pool = DATA.xui_rui.filter((item) => !state.usedBadLuck.includes(item.id));
@@ -1728,7 +1828,11 @@ function startMonth() {
   badLuck.forEach((item) => state.usedBadLuck.push(item.id));
   const badLuckTotal = sumBy(badLuck, (item) => item.amount);
 
-  state.thisMonth = { month: state.month, salary, badLuck, debtPaid: state.debt, nightBonus: state.nightBonus };
+  state.thisMonth = { month: state.month, salary, salaryCut, badLuck, debtPaid: state.debt, nightBonus: state.nightBonus };
+  // ngủ bù cuối tuần: Sức khỏe hồi lại một chút
+  for (const stat in MONTHLY_RECOVERY) {
+    if (stat in state.stats) state.stats[stat] = clampStat(state.stats[stat] + MONTHLY_RECOVERY[stat]);
+  }
   state.wallet += salary + state.nightBonus - state.debt - badLuckTotal;
   state.totals.income += salary + state.nightBonus;
   state.totals.badLuck += badLuckTotal;
@@ -1744,6 +1848,7 @@ function applyChoice(choice) {
     if (choice.money > 0) state.totals.income += choice.money;
   }
   state.thisMonth.pillar = choice.pillar;
+  state.totals.pillarPicks[choice.pillar]++;
   state.thisMonth.trap = choice.trap || null;
 }
 
@@ -1759,8 +1864,29 @@ function applyEventEffects(event) {
 }
 
 // ---------- 4. Hóa đơn viện phí ----------
+/**
+ * Hệ số nhân viện phí của chính người chơi trong tháng này:
+ * chọn Sức khỏe thì bệnh nhẹ hơn (×0,7), Sức khỏe dưới 20 thì nằm viện lâu hơn (×1,3)
+ */
+function costFactorFor(event) {
+  if (event.patient !== "self") return 1;
+  let factor = 1;
+  if (state.thisMonth.pillar === "suc_khoe") factor *= PILLAR_PERKS.suc_khoe.he_so_vien_phi;
+  if (isLow("suc_khoe")) factor *= LOW_STAT.suc_khoe.he_so_vien_phi;
+  return factor;
+}
+
+function scaleCosts(costs, factor) {
+  const scaled = {};
+  for (const key in costs) scaled[key] = Math.round((costs[key] * factor) / 1000) * 1000;
+  return scaled;
+}
+
 /** Trả về { columns, isPrivate, youPay, paid, line, payout, missed } và cập nhật ví, tổng kết */
 function resolveBill(event, route) {
+  // hệ số được chốt một lần lúc vào viện, không đổi khi tải lại trang
+  if (state.thisMonth.costFactor === undefined) state.thisMonth.costFactor = costFactorFor(event);
+  if (state.thisMonth.costFactor !== 1) event = { ...event, costs: scaleCosts(event.costs, state.thisMonth.costFactor) };
   let result;
   if (event.patient === "child") result = childBill(event);
   else if (event.patient === "parent") result = dadBill(event);
@@ -1863,8 +1989,10 @@ function closeMonth() {
 }
 
 /** Người chơi chọn cách lo khoản nợ: "borrow" (vay ba má) hoặc "nightShift" (làm thêm) */
+const canBorrow = () => !isLow("gia_dinh");
+
 function handleDebt(option) {
-  if (option === "borrow") state.stats.gia_dinh = clampStat(state.stats.gia_dinh - 10);
+  if (option === "borrow" && canBorrow()) state.stats.gia_dinh = clampStat(state.stats.gia_dinh - 10);
   else {
     state.stats.suc_khoe = clampStat(state.stats.suc_khoe - 10);
     state.nightBonus = NIGHT_SHIFT_BONUS;
@@ -1880,18 +2008,40 @@ function advanceMonth() {
 }
 
 // ---------- 6. Danh hiệu cuối năm ----------
+// Mỗi người nhận 2 thứ: danh hiệu theo cách chơi, và huy hiệu theo chuyện tiền bạc.
+// Điều kiện xét theo thứ tự, gặp cái đầu tiên đúng thì lấy.
+
+/** Trụ cột được chọn nhiều nhất trong năm */
+function favouritePillar() {
+  const picks = state.totals.pillarPicks;
+  return Object.keys(picks).reduce((best, key) => (picks[key] > picks[best] ? key : best));
+}
+
 function pickTitle() {
-  const t = state.totals, s = state.stats, songAn = state.insurance.songAn;
+  const s = state.stats, fav = favouritePillar();
   const earned = {
-    chien_than_ting_ting: t.songAnClaims >= 5,
-    nguoi_lon_tu_lo: songAn && songAn.month === 0 && state.wallet > 0 && !state.debt,
-    con_no_quoc_dan: t.negativeMonths >= 3,
-    dai_gia_vien_phi: t.medical > 15e6,
     workaholic_bo_bot: s.cong_viec >= 80 && s.suc_khoe < 30,
-    con_ngoan: s.gia_dinh >= 80,
+    chua_lanh_nhan: Object.values(s).every((v) => v >= 50),
+    con_ngoan: s.gia_dinh >= 80 && fav === "gia_dinh",
+    thanh_healthy: fav === "suc_khoe" && s.suc_khoe >= 50,
+    nhan_vien_xuat_sac: fav === "cong_viec" && s.cong_viec >= 80,
+    ke_toan_doi_minh: fav === "tien_bac",
+    pin_yeu: s.suc_khoe < 20,
     nguoi_song_sot: true,
   };
   return DATA.danh_hieu.find((title) => earned[title.id]);
+}
+
+function pickMoneyBadge() {
+  const t = state.totals, songAn = state.insurance.songAn;
+  const earned = {
+    chien_than_ting_ting: t.songAnClaims >= 5,
+    nguoi_lon_tu_lo: songAn && state.wallet > 0 && !state.debt,
+    con_no_quoc_dan: t.negativeMonths >= 3,
+    dai_gia_vien_phi: t.medical > 15e6,
+    vi_con_tho: true,
+  };
+  return DATA.huy_hieu_tien.find((badge) => earned[badge.id]);
 }
 </script>
 
@@ -2979,6 +3129,7 @@ const GOAL_REACHED_DISTANCE = 2.2;
 const world = {
   ready: false,
   firstPerson: true,
+  cameraDistance: 4.5,  // góc nhìn thứ ba: khoảng cách camera sau lưng nhân vật
   preview: false,            // màn tạo nhân vật: camera xoay quanh nhân vật
   yaw: Math.PI, pitch: -0.05,
   position: null,            // vị trí người chơi (THREE.Vector3)
@@ -3147,6 +3298,20 @@ function checkGoal(time) {
   }
 }
 
+const CAMERA_MAX_DISTANCE = 4.5;
+const CAMERA_MIN_DISTANCE = 0.9;
+
+/** Khoảng cách xa nhất phía sau nhân vật mà chưa chạm tường */
+function cameraDistanceFree() {
+  const { position, yaw } = world;
+  for (let d = 0.5; d <= CAMERA_MAX_DISTANCE; d += 0.25) {
+    if (isBlocked(position.x + Math.sin(yaw) * d, position.z + Math.cos(yaw) * d)) {
+      return Math.max(CAMERA_MIN_DISTANCE, d - 0.4);
+    }
+  }
+  return CAMERA_MAX_DISTANCE;
+}
+
 function updateCamera(dt, moving) {
   const { camera, hero, position } = world;
   let shake = 0;
@@ -3166,7 +3331,11 @@ function updateCamera(dt, moving) {
     camera.rotation.set(world.pitch, world.yaw, 0);
   } else {
     hero.group.visible = true;
-    camera.position.set(position.x + Math.sin(world.yaw) * 4.5, 3 + shake, position.z + Math.cos(world.yaw) * 4.5);
+    // kéo camera lại gần khi phía sau là tường, để không nhìn xuyên tường hay dí sát mặt tường
+    const target = cameraDistanceFree();
+    world.cameraDistance += (target - world.cameraDistance) * Math.min(1, dt * (target < world.cameraDistance ? 12 : 3));
+    const d = world.cameraDistance;
+    camera.position.set(position.x + Math.sin(world.yaw) * d, 1.9 + d * 0.25 + shake, position.z + Math.cos(world.yaw) * d);
     camera.lookAt(position.x, 1.6, position.z);
   }
 }
@@ -3605,9 +3774,11 @@ Screens.payslip = () => {
   showCard(`<span class="tag">Bảng lương Tháng ${state.month}</span>
     <h2>${escapeHtml(state.company)} vừa chuyển lương</h2>
     ${moneyRow("Lương tháng này", "+" + formatVnd(m.salary), "positive")}
+    ${m.salaryCut ? moneyRow("Sếp trừ KPI vì Công việc dưới 20", "-" + formatVnd(m.salaryCut), "negative") : ""}
     ${m.nightBonus ? moneyRow("Tiền làm thêm ban đêm", "+" + formatVnd(m.nightBonus), "positive") : ""}
     ${m.debtPaid ? moneyRow("Trả nợ tháng trước", "-" + formatVnd(m.debtPaid), "negative") : ""}
     ${m.badLuck.map((item) => moneyRow(escapeHtml(item.text), "-" + formatVnd(item.amount), "negative")).join("")}
+    <p class="muted">Cuối tuần ngủ bù: Sức khỏe +${MONTHLY_RECOVERY.suc_khoe}</p>
     <button class="btn" id="next">Xem tháng này có gì</button>`);
   onClick("#next", () => goTo("walk"));
 };
@@ -3632,7 +3803,7 @@ Screens.scene = () => {
     <h2>${escapeHtml(month.title)}</h2>
     <p>${escapeHtml(personalize(month.scene[state.family]))}</p>
     <p class="muted choice-prompt">Tháng này bạn ưu tiên gì?</p>
-    ${choices.map((c, i) => `<button class="btn secondary choice pillar-${c.pillar}" data-choice="${i}">${escapeHtml(c.label)}<span class="pillar-chip">${PILLARS[c.pillar]}</span></button>`).join("")}`);
+    ${choices.map((c, i) => `<button class="btn secondary choice pillar-${c.pillar}" data-choice="${i}">${escapeHtml(c.label)}<span class="pillar-chip">${PILLARS[c.pillar]} · ${PILLAR_PERKS[c.pillar].nut}</span></button>`).join("")}`);
   onClick("[data-choice]", (btn) => { applyChoice(choices[Number(btn.dataset.choice)]); goTo("event"); });
 };
 
@@ -3643,10 +3814,18 @@ function hospitalOptions(event) {
     <button class="btn secondary" data-route="${ROUTE.PRIVATE}">Bệnh viện tư<small>Nhanh, đẹp, giá gấp 1,6 lần</small></button>`;
 }
 
+/** Giải thích vì sao viện phí tháng này nhẹ hơn hoặc nặng hơn */
+function costFactorNote(factor) {
+  if (factor < 1) return `<div class="knowledge good">Nhờ chọn Sức khỏe nên bệnh nhẹ hơn: viện phí -${Math.round((1 - factor) * 100)}%</div>`;
+  if (factor > 1) return `<div class="knowledge bad">Sức khỏe dưới 20 nên nằm viện lâu hơn: viện phí +${Math.round((factor - 1) * 100)}%</div>`;
+  return "";
+}
+
 Screens.event = () => {
   const month = currentMonthData();
   const event = eventFor(month);
   if (!state.thisMonth.statDelta) applyEventEffects(event);
+  if (state.thisMonth.costFactor === undefined) state.thisMonth.costFactor = costFactorFor(event);
   const delta = state.thisMonth.statDelta;
   const effects = Object.keys(delta).filter((k) => delta[k])
     .map((k) => `<span class="${delta[k] < 0 ? "negative" : "positive"}">${PILLARS[k]} ${delta[k] > 0 ? "+" : ""}${delta[k]}</span>`)
@@ -3655,7 +3834,7 @@ Screens.event = () => {
 
   showCard(`<span class="tag">Biến cố</span>
     <h2>${event.patient === "parent" ? "Cuộc gọi từ quê" : "Vũ trụ ra tay"}</h2>
-    <p>${escapeHtml(event.text)}</p>${trapNote}<p>${effects}</p>
+    <p>${escapeHtml(event.text)}</p>${trapNote}<p>${effects}</p>${costFactorNote(state.thisMonth.costFactor)}
     <p class="muted">Đi viện ở đâu?</p>${hospitalOptions(event)}`);
   onClick("[data-route]", (btn) => { state.thisMonth.route = btn.dataset.route; goTo("bill"); });
 };
@@ -3680,14 +3859,26 @@ Screens.bill = () => {
     ? `<div class="payout">${event.inpatient ? "Đã bảo lãnh viện phí" : "Ting ting! 2 ngày sau tiền về ví"} · Song An trả ${formatVnd(bill.paid)}</div>`
     : "";
 
+  const total = sumBy(bill.columns, (c) => c.total);
+  const parts = [
+    ["BHYT", sumBy(bill.columns, (c) => c.bhyt), "bhyt"],
+    [bill.isPrivate ? "Toàn Diện" : "Song An", sumBy(bill.columns, (c) => c.insurer), "insurer"],
+    ["Bạn", sumBy(bill.columns, (c) => c.patient), "you"],
+  ].filter(([, amount]) => amount > 0);
+
   showCard(`<span class="tag">Hóa đơn</span><h2>${BILL_TITLES[event.patient]}</h2>
+    <div class="bill-total"><span>Tổng viện phí</span><b>${formatVnd(total)}</b></div>
+    <div class="bill-bar" role="img" aria-label="Ai trả bao nhiêu">
+      ${parts.map(([, amount, key]) => `<i class="part-${key}" style="flex:${amount}"></i>`).join("")}</div>
+    <div class="bill-legend">${parts.map(([label, amount, key]) => `<span><i class="part-${key}"></i>${label} ${formatVnd(amount)}</span>`).join("")}</div>
+    <div class="bill-pay"><span>Trừ vào ví của bạn</span><b class="negative">-${formatVnd(bill.youPay)}</b></div>
+    ${bill.missed > 0 ? `<p class="bill-missed">Nếu có Song An, bạn chỉ trả <b>${formatVnd(bill.youPay - bill.missed)}</b></p>` : ""}
+    ${payoutNote}
+    <details class="bill-details"><summary>Xem chi tiết hóa đơn</summary>
     <table><thead><tr><th></th><th>Chi phí y tế</th><th>Thuốc</th></tr></thead><tbody>
       ${rows.map(([label, key]) => `<tr class="${key === "patient" ? "total" : ""}"><td>${label}</td><td>${formatVnd(medical[key])}</td><td>${formatVnd(drug[key])}</td></tr>`).join("")}
-    </tbody></table>
+    </tbody></table></details>
     ${event.patient === "parent" ? `<p class="muted">Bạn góp một nửa phần ba phải trả.</p>` : ""}
-    <div class="row" style="margin-top:8px"><span><b>Trừ vào ví của bạn</b></span><span class="negative">-${formatVnd(bill.youPay)}</span></div>
-    ${payoutNote}
-    ${bill.missed > 0 ? `<p class="muted">Nếu có Song An, bạn chỉ trả ${formatVnd(bill.youPay - bill.missed)}.</p>` : ""}
     ${assistantSays(escapeHtml(bill.line))}
     <button class="btn" id="next">Tổng kết tháng</button>`);
   onClick("#next", () => goTo("summary"));
@@ -3702,7 +3893,9 @@ Screens.summary = () => {
 
   const actions = m.debtOwed
     ? `${assistantSays(LINES.vi_am)}
-       <button class="btn" data-debt="borrow">Vay ba má<small>Gia đình -10</small></button>
+       ${canBorrow()
+         ? `<button class="btn" data-debt="borrow">Vay ba má<small>Gia đình -10</small></button>`
+         : `<button class="btn" disabled>Vay ba má<small>Gia đình dưới 20, ba má không cho vay nữa</small></button>`}
        <button class="btn secondary" data-debt="nightShift">Làm thêm ban đêm<small>Sức khỏe -10, tháng sau +${formatVnd(NIGHT_SHIFT_BONUS)}</small></button>`
     : `<button class="btn" id="next">${nextLabel}</button>`;
 
@@ -3713,6 +3906,7 @@ Screens.summary = () => {
     ${moneyRow("<b>Số dư sang tháng sau</b>", m.debtOwed ? `Nợ ${formatVnd(m.debtOwed)}` : formatVnd(state.wallet), m.debtOwed ? "negative" : "")}
     <div class="knowledge">${escapeHtml(currentMonthData().card)}</div>
     ${lowStat ? assistantSays(escapeHtml(fillTemplate(LINES.chi_so_thap, { chi_so: PILLARS[lowStat] }))) : ""}
+    ${Object.keys(PILLARS).filter((k) => isLow(k) && LOW_STAT[k]).map((k) => `<div class="knowledge bad">${escapeHtml(LOW_STAT[k].ghi_chu)}</div>`).join("")}
     ${actions}`);
 
   const next = () => goTo(advanceMonth() ? "yearEnd" : "payslip");
@@ -3749,7 +3943,7 @@ function shareHeadline() {
 }
 
 /** Vẽ thẻ chia sẻ, trả về ảnh PNG dạng data URL */
-function createShareImage(title) {
+function createShareImage(title, badge) {
   const { width, height } = SHARE_SIZE;
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -3770,7 +3964,9 @@ function createShareImage(title) {
   ctx.font = font(800, 92);
   let y = drawWrappedText(ctx, title.name, 110, 270, width - 220, 104);
   ctx.font = font(400, 38);
-  drawWrappedText(ctx, title.text, 110, y + 10, width - 220, 50);
+  y = drawWrappedText(ctx, title.text, 110, y + 10, width - 220, 50);
+  ctx.font = font(700, 36);
+  ctx.fillText(`Huy hiệu: ${badge.name}`, 110, Math.min(y + 30, 550));
 
   // câu chính
   ctx.fillStyle = "#ffffff";
@@ -3804,8 +4000,8 @@ const SHARE_FILENAME = "mot-nam-di-lam.png";
 const SAVE_HINT = `<p class="muted">Nhấn giữ (điện thoại) hoặc chuột phải (máy tính) vào ảnh để lưu</p>`;
 
 /** Hiện ảnh xem trước và cách lưu ảnh phù hợp với nơi đang mở game */
-async function showShareCard(title) {
-  const url = createShareImage(title);
+async function showShareCard(title, badge) {
+  const url = createShareImage(title, badge);
   const area = $("#share-area");
   area.innerHTML = `<img class="share-preview" src="${url}" alt="Thẻ tổng kết năm của ${escapeHtml(state.name)}">`;
 
@@ -3838,6 +4034,7 @@ async function showShareCard(title) {
 Screens.yearEnd = () => {
   const t = state.totals;
   const title = pickTitle();
+  const badge = pickMoneyBadge();
   const card = state.insurance.songAn;
   const packageIndex = card ? card.packageIndex : 0;
   const closing = t.songAnPaid > 0
@@ -3846,7 +4043,8 @@ Screens.yearEnd = () => {
   const finalWallet = state.debt ? `Nợ ${formatVnd(state.debt)}` : formatVnd(state.wallet);
 
   showCard(`<div class="title-card"><div class="muted" style="color:#10201f">Danh hiệu của ${escapeHtml(state.name)}</div>
-      <div class="title-name">${escapeHtml(title.name)}</div><div>${escapeHtml(title.text)}</div></div>
+      <div class="title-name">${escapeHtml(title.name)}</div><div>${escapeHtml(title.text)}</div>
+      <div class="money-badge"><b>${escapeHtml(badge.name)}</b> · ${escapeHtml(badge.text)}</div></div>
     ${moneyRow("Tổng thu cả năm", formatVnd(t.income))}
     ${moneyRow("Chi sinh hoạt", formatVnd(t.living))}
     ${moneyRow("Xui rủi", formatVnd(t.badLuck))}
@@ -3867,7 +4065,7 @@ Screens.yearEnd = () => {
     <button class="btn secondary" id="again">Chơi lại</button>
     ${DISCLAIMER_HTML}`);
   onClick("#again", startNewGame);
-  onClick("#share", (btn) => { btn.remove(); showShareCard(title); });
+  onClick("#share", (btn) => { btn.remove(); showShareCard(title, badge); });
   onClick("#quiz", () => { state.quiz = { index: 0, score: 0 }; goTo("quiz"); });
 };
 

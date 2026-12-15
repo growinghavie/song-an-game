@@ -10,3 +10,4 @@ Dữ liệu dùng trong code nằm ở `data/song-an-game-data.json`
 - `04-review-tinh-nang.md`: rà soát R01-R34 và luật chơi so với code, những gì còn thiếu
 - `qr-vao-game.png`: mã QR vào game để đưa lên slide
 - `05-ke-hoach-cai-thien.md`: đánh giá game (có mô phỏng 200 lượt chơi) và kế hoạch cải thiện 3 giai đoạn
+- `06-thay-doi-luat-choi.md`: luật mới trong code (hồi phục, hệ quả chỉ số thấp, ưu đãi trụ cột, danh hiệu 2 phần) để cập nhật lại tài liệu luật chơi

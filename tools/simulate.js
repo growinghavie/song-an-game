@@ -48,7 +48,7 @@ function playOneYear({ family, salaryTier, insurance, policy }) {
     if (state.thisMonth.debtOwed) handleDebt("borrow");
     advanceMonth();
   }
-  return { stats: { ...state.stats }, net: state.wallet - state.debt, inDebt: state.debt > 0, title: pickTitle().name };
+  return { stats: { ...state.stats }, net: state.wallet - state.debt, inDebt: state.debt > 0, title: pickTitle().name + " | " + pickMoneyBadge().name };
 }
 `, context);
 

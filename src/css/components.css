@@ -17,6 +17,24 @@
   display: table; margin-top: 6px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
   background: color-mix(in srgb, var(--pillar) 30%, transparent);
 }
+.knowledge.good { border-color: var(--ok); }
+.knowledge.bad { border-color: var(--accent); }
+.money-badge { margin-top: 10px; padding-top: 10px; border-top: 1.5px dashed rgba(16, 32, 31, .3); font-size: 14px; }
+
+/* hóa đơn: tổng, thanh ai trả bao nhiêu, số tiền của bạn */
+.bill-total, .bill-pay { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-variant-numeric: tabular-nums; }
+.bill-total b { font-size: 22px; }
+.bill-pay { margin-top: 14px; padding: 12px 14px; background: var(--soft); border-radius: 14px; }
+.bill-pay b { font-size: 26px; }
+.bill-bar { display: flex; height: 16px; border-radius: 99px; overflow: hidden; margin-top: 10px; gap: 2px; }
+.bill-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.bill-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+.part-bhyt { background: #60a5fa; }
+.part-insurer { background: var(--ok); }
+.part-you { background: var(--accent); }
+.bill-missed { margin: 10px 0 0; padding: 10px 12px; border: 1.5px dashed var(--ok); border-radius: 12px; font-size: 14px; }
+.bill-details { margin-top: 12px; font-size: 14px; }
+.bill-details summary { cursor: pointer; font-weight: 700; color: var(--mute); }
 .section-title { font-size: 15px; margin: 18px 0 2px; }
 .final-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
 .final-stat { background: var(--soft); border-radius: 12px; padding: 8px; text-align: center; border-top: 4px solid var(--pillar); }

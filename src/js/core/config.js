@@ -54,3 +54,7 @@ const ROUTE = { PUBLIC: "dung", OFF_ROUTE: "trai", PRIVATE: "tu" };
 
 const NIGHT_SHIFT_BONUS = 1_000_000;
 const SAVINGS_DEBT_RELIEF = 0.7; // chọn Tiền bạc trong tháng: nợ chỉ còn 70%
+const MONTHLY_RECOVERY = RULES.hoi_phuc_moi_thang;   // Sức khỏe hồi lại đầu mỗi tháng
+const PILLAR_PERKS = RULES.uu_dai_tru_cot;           // ưu đãi khi chọn từng trụ cột
+const LOW_STAT = RULES.chi_so_thap;                  // hệ quả khi chỉ số dưới ngưỡng
+const isLow = (stat) => state.stats[stat] < LOW_STAT.muc;

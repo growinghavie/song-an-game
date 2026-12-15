@@ -33,10 +33,10 @@ const GAME_DATA = {
    },
    "da_co_con": {
     "an_uong": 20,
-    "nha_o": 22,
+    "nha_o": 21,
     "di_chuyen": 6,
-    "du_lich_concert": 5,
-    "con_cai": 27
+    "du_lich_concert": 4,
+    "con_cai": 21
    }
   },
   "sinh_hoat_nhieu": {
@@ -103,7 +103,43 @@ const GAME_DATA = {
   },
   "thang_0": "Sau khi tạo nhân vật: nhận lương tháng đầu, có Thẻ BHYT từ công ty, mở được mục Bảo hiểm. Không có biến cố",
   "xui_rui_cach": "Mỗi tháng bốc 1 khoản (30% cơ hội bốc 2), không lặp trong một lượt chơi. Tháng 0 không bốc",
-  "danh_hieu_cach": "Xét theo thứ tự từ trên xuống, lấy danh hiệu đầu tiên thỏa điều kiện"
+  "danh_hieu_cach": "Xét theo thứ tự từ trên xuống, lấy danh hiệu đầu tiên thỏa điều kiện",
+  "hoi_phuc_moi_thang": {
+   "suc_khoe": 8,
+   "ghi_chu": "Đầu mỗi tháng ngủ bù cuối tuần, Sức khỏe hồi lại một chút"
+  },
+  "uu_dai_tru_cot": {
+   "suc_khoe": {
+    "nut": "Biến cố nhẹ hơn, viện phí -30%",
+    "he_so_vien_phi": 0.7,
+    "ghi_chu": "Khỏe sẵn nên bệnh nhẹ hơn: Sức khỏe chỉ bị trừ một nửa, viện phí giảm 30%"
+   },
+   "tien_bac": {
+    "nut": "Có quỹ dự phòng, nợ -30%"
+   },
+   "cong_viec": {
+    "nut": "Nghỉ ốm không bị trừ điểm"
+   },
+   "gia_dinh": {
+    "nut": "Có người nhà chăm, Gia đình +5"
+   }
+  },
+  "chi_so_thap": {
+   "muc": 20,
+   "cong_viec": {
+    "tru_luong_phan_tram": 15,
+    "ghi_chu": "Công việc dưới 20: sếp trừ 15% lương tháng sau"
+   },
+   "gia_dinh": {
+    "khong_vay_duoc": true,
+    "ghi_chu": "Gia đình dưới 20: ba má không cho vay nữa, phải làm thêm ban đêm"
+   },
+   "suc_khoe": {
+    "he_so_vien_phi": 1.3,
+    "ghi_chu": "Sức khỏe dưới 20: cơ thể yếu, nằm viện lâu hơn, viện phí +30%"
+   }
+  },
+  "sinh_hoat_ghi_chu": "Bối cảnh có con: chồng/vợ cùng gánh tiền nhà và tiền con, nên phần của bạn thấp hơn"
  },
  "months": [
   {
@@ -1102,40 +1138,46 @@ const GAME_DATA = {
  ],
  "danh_hieu": [
   {
-   "id": "chien_than_ting_ting",
-   "name": "Chiến thần ting ting",
-   "dieu_kien": "Song An đã chi trả từ 5 lần trở lên",
-   "text": "Điện thoại bạn \"ting ting\" nhiều hơn tin nhắn crush"
-  },
-  {
-   "id": "nguoi_lon_tu_lo",
-   "name": "Người lớn tự lo",
-   "dieu_kien": "Có Song An từ Tháng 0 và ví cuối năm dương",
-   "text": "Năm nay vũ trụ quăng 12 biến cố, bạn vẫn còn tiền đi Tết"
-  },
-  {
-   "id": "con_no_quoc_dan",
-   "name": "Con nợ quốc dân",
-   "dieu_kien": "Ví âm từ 3 tháng trở lên",
-   "text": "Ba má, đồng nghiệp, bạn thân đều đã từng là chủ nợ của bạn"
-  },
-  {
-   "id": "dai_gia_vien_phi",
-   "name": "Đại gia viện phí",
-   "dieu_kien": "Tổng viện phí tự trả trên 15.000.000đ",
-   "text": "Bạn đã tài trợ cho bệnh viện một khoản đủ đi Đà Lạt 3 lần"
-  },
-  {
    "id": "workaholic_bo_bot",
    "name": "Workaholic bó bột",
    "dieu_kien": "Công việc từ 80 và Sức khỏe dưới 30",
    "text": "KPI xanh, cổ chân tím"
   },
   {
+   "id": "chua_lanh_nhan",
+   "name": "Thánh cân bằng",
+   "dieu_kien": "Cả 4 chỉ số từ 50 trở lên",
+   "text": "Deadline có, gym có, về quê có, ví vẫn còn. Dạy lớp đi"
+  },
+  {
    "id": "con_ngoan",
    "name": "Con ngoan quốc dân",
-   "dieu_kien": "Gia đình từ 80",
+   "dieu_kien": "Gia đình từ 80 và chọn Gia đình nhiều nhất",
    "text": "Ba má khoe bạn với cả xóm"
+  },
+  {
+   "id": "thanh_healthy",
+   "name": "Thánh healthy",
+   "dieu_kien": "Chọn Sức khỏe nhiều nhất và Sức khỏe từ 50",
+   "text": "Khởi động 10 phút trước cả khi leo thang lau quạt"
+  },
+  {
+   "id": "nhan_vien_xuat_sac",
+   "name": "Nhân viên của năm",
+   "dieu_kien": "Chọn Công việc nhiều nhất và Công việc từ 80",
+   "text": "Sếp đã thuộc lòng tên bạn, crush thì chưa"
+  },
+  {
+   "id": "ke_toan_doi_minh",
+   "name": "Kế toán đời mình",
+   "dieu_kien": "Chọn Tiền bạc nhiều nhất",
+   "text": "Từng đồng lương đều có file Excel riêng"
+  },
+  {
+   "id": "pin_yeu",
+   "name": "Pin yếu 1%",
+   "dieu_kien": "Sức khỏe cuối năm dưới 20",
+   "text": "Cơ thể đã gửi thông báo sạc pin 12 lần, bạn bấm \"để sau\" cả 12"
   },
   {
    "id": "nguoi_song_sot",
@@ -1186,6 +1228,38 @@ const GAME_DATA = {
    "q": "Nằm khoa dịch vụ của bệnh viện công, có trả không?",
    "a": true,
    "giai_thich": "Khoa dịch vụ, khoa yêu cầu của bệnh viện công vẫn được trả"
+  }
+ ],
+ "huy_hieu_tien": [
+  {
+   "id": "chien_than_ting_ting",
+   "name": "Chiến thần ting ting",
+   "dieu_kien": "Song An đã chi trả từ 5 lần trở lên",
+   "text": "Điện thoại bạn \"ting ting\" nhiều hơn tin nhắn crush"
+  },
+  {
+   "id": "nguoi_lon_tu_lo",
+   "name": "Người lớn tự lo",
+   "dieu_kien": "Có Song An và ví cuối năm dương",
+   "text": "Năm nay vũ trụ quăng 12 biến cố, bạn vẫn còn tiền đi Tết"
+  },
+  {
+   "id": "con_no_quoc_dan",
+   "name": "Con nợ quốc dân",
+   "dieu_kien": "Ví âm từ 3 tháng trở lên",
+   "text": "Ba má, đồng nghiệp, bạn thân đều đã từng là chủ nợ của bạn"
+  },
+  {
+   "id": "dai_gia_vien_phi",
+   "name": "Đại gia viện phí",
+   "dieu_kien": "Tổng viện phí tự trả trên 15.000.000đ",
+   "text": "Bạn đã tài trợ cho bệnh viện một khoản đủ đi Đà Lạt 3 lần"
+  },
+  {
+   "id": "vi_con_tho",
+   "name": "Ví còn thở",
+   "dieu_kien": "Mặc định",
+   "text": "Không giàu lên nhưng cũng chưa phải vay ai"
   }
  ]
 };

@@ -6,9 +6,11 @@ Screens.payslip = () => {
   showCard(`<span class="tag">Bảng lương Tháng ${state.month}</span>
     <h2>${escapeHtml(state.company)} vừa chuyển lương</h2>
     ${moneyRow("Lương tháng này", "+" + formatVnd(m.salary), "positive")}
+    ${m.salaryCut ? moneyRow("Sếp trừ KPI vì Công việc dưới 20", "-" + formatVnd(m.salaryCut), "negative") : ""}
     ${m.nightBonus ? moneyRow("Tiền làm thêm ban đêm", "+" + formatVnd(m.nightBonus), "positive") : ""}
     ${m.debtPaid ? moneyRow("Trả nợ tháng trước", "-" + formatVnd(m.debtPaid), "negative") : ""}
     ${m.badLuck.map((item) => moneyRow(escapeHtml(item.text), "-" + formatVnd(item.amount), "negative")).join("")}
+    <p class="muted">Cuối tuần ngủ bù: Sức khỏe +${MONTHLY_RECOVERY.suc_khoe}</p>
     <button class="btn" id="next">Xem tháng này có gì</button>`);
   onClick("#next", () => goTo("walk"));
 };
@@ -33,7 +35,7 @@ Screens.scene = () => {
     <h2>${escapeHtml(month.title)}</h2>
     <p>${escapeHtml(personalize(month.scene[state.family]))}</p>
     <p class="muted choice-prompt">Tháng này bạn ưu tiên gì?</p>
-    ${choices.map((c, i) => `<button class="btn secondary choice pillar-${c.pillar}" data-choice="${i}">${escapeHtml(c.label)}<span class="pillar-chip">${PILLARS[c.pillar]}</span></button>`).join("")}`);
+    ${choices.map((c, i) => `<button class="btn secondary choice pillar-${c.pillar}" data-choice="${i}">${escapeHtml(c.label)}<span class="pillar-chip">${PILLARS[c.pillar]} · ${PILLAR_PERKS[c.pillar].nut}</span></button>`).join("")}`);
   onClick("[data-choice]", (btn) => { applyChoice(choices[Number(btn.dataset.choice)]); goTo("event"); });
 };
 
@@ -44,10 +46,18 @@ function hospitalOptions(event) {
     <button class="btn secondary" data-route="${ROUTE.PRIVATE}">Bệnh viện tư<small>Nhanh, đẹp, giá gấp 1,6 lần</small></button>`;
 }
 
+/** Giải thích vì sao viện phí tháng này nhẹ hơn hoặc nặng hơn */
+function costFactorNote(factor) {
+  if (factor < 1) return `<div class="knowledge good">Nhờ chọn Sức khỏe nên bệnh nhẹ hơn: viện phí -${Math.round((1 - factor) * 100)}%</div>`;
+  if (factor > 1) return `<div class="knowledge bad">Sức khỏe dưới 20 nên nằm viện lâu hơn: viện phí +${Math.round((factor - 1) * 100)}%</div>`;
+  return "";
+}
+
 Screens.event = () => {
   const month = currentMonthData();
   const event = eventFor(month);
   if (!state.thisMonth.statDelta) applyEventEffects(event);
+  if (state.thisMonth.costFactor === undefined) state.thisMonth.costFactor = costFactorFor(event);
   const delta = state.thisMonth.statDelta;
   const effects = Object.keys(delta).filter((k) => delta[k])
     .map((k) => `<span class="${delta[k] < 0 ? "negative" : "positive"}">${PILLARS[k]} ${delta[k] > 0 ? "+" : ""}${delta[k]}</span>`)
@@ -56,7 +66,7 @@ Screens.event = () => {
 
   showCard(`<span class="tag">Biến cố</span>
     <h2>${event.patient === "parent" ? "Cuộc gọi từ quê" : "Vũ trụ ra tay"}</h2>
-    <p>${escapeHtml(event.text)}</p>${trapNote}<p>${effects}</p>
+    <p>${escapeHtml(event.text)}</p>${trapNote}<p>${effects}</p>${costFactorNote(state.thisMonth.costFactor)}
     <p class="muted">Đi viện ở đâu?</p>${hospitalOptions(event)}`);
   onClick("[data-route]", (btn) => { state.thisMonth.route = btn.dataset.route; goTo("bill"); });
 };
@@ -81,14 +91,26 @@ Screens.bill = () => {
     ? `<div class="payout">${event.inpatient ? "Đã bảo lãnh viện phí" : "Ting ting! 2 ngày sau tiền về ví"} · Song An trả ${formatVnd(bill.paid)}</div>`
     : "";
 
+  const total = sumBy(bill.columns, (c) => c.total);
+  const parts = [
+    ["BHYT", sumBy(bill.columns, (c) => c.bhyt), "bhyt"],
+    [bill.isPrivate ? "Toàn Diện" : "Song An", sumBy(bill.columns, (c) => c.insurer), "insurer"],
+    ["Bạn", sumBy(bill.columns, (c) => c.patient), "you"],
+  ].filter(([, amount]) => amount > 0);
+
   showCard(`<span class="tag">Hóa đơn</span><h2>${BILL_TITLES[event.patient]}</h2>
+    <div class="bill-total"><span>Tổng viện phí</span><b>${formatVnd(total)}</b></div>
+    <div class="bill-bar" role="img" aria-label="Ai trả bao nhiêu">
+      ${parts.map(([, amount, key]) => `<i class="part-${key}" style="flex:${amount}"></i>`).join("")}</div>
+    <div class="bill-legend">${parts.map(([label, amount, key]) => `<span><i class="part-${key}"></i>${label} ${formatVnd(amount)}</span>`).join("")}</div>
+    <div class="bill-pay"><span>Trừ vào ví của bạn</span><b class="negative">-${formatVnd(bill.youPay)}</b></div>
+    ${bill.missed > 0 ? `<p class="bill-missed">Nếu có Song An, bạn chỉ trả <b>${formatVnd(bill.youPay - bill.missed)}</b></p>` : ""}
+    ${payoutNote}
+    <details class="bill-details"><summary>Xem chi tiết hóa đơn</summary>
     <table><thead><tr><th></th><th>Chi phí y tế</th><th>Thuốc</th></tr></thead><tbody>
       ${rows.map(([label, key]) => `<tr class="${key === "patient" ? "total" : ""}"><td>${label}</td><td>${formatVnd(medical[key])}</td><td>${formatVnd(drug[key])}</td></tr>`).join("")}
-    </tbody></table>
+    </tbody></table></details>
     ${event.patient === "parent" ? `<p class="muted">Bạn góp một nửa phần ba phải trả.</p>` : ""}
-    <div class="row" style="margin-top:8px"><span><b>Trừ vào ví của bạn</b></span><span class="negative">-${formatVnd(bill.youPay)}</span></div>
-    ${payoutNote}
-    ${bill.missed > 0 ? `<p class="muted">Nếu có Song An, bạn chỉ trả ${formatVnd(bill.youPay - bill.missed)}.</p>` : ""}
     ${assistantSays(escapeHtml(bill.line))}
     <button class="btn" id="next">Tổng kết tháng</button>`);
   onClick("#next", () => goTo("summary"));
@@ -103,7 +125,9 @@ Screens.summary = () => {
 
   const actions = m.debtOwed
     ? `${assistantSays(LINES.vi_am)}
-       <button class="btn" data-debt="borrow">Vay ba má<small>Gia đình -10</small></button>
+       ${canBorrow()
+         ? `<button class="btn" data-debt="borrow">Vay ba má<small>Gia đình -10</small></button>`
+         : `<button class="btn" disabled>Vay ba má<small>Gia đình dưới 20, ba má không cho vay nữa</small></button>`}
        <button class="btn secondary" data-debt="nightShift">Làm thêm ban đêm<small>Sức khỏe -10, tháng sau +${formatVnd(NIGHT_SHIFT_BONUS)}</small></button>`
     : `<button class="btn" id="next">${nextLabel}</button>`;
 
@@ -114,6 +138,7 @@ Screens.summary = () => {
     ${moneyRow("<b>Số dư sang tháng sau</b>", m.debtOwed ? `Nợ ${formatVnd(m.debtOwed)}` : formatVnd(state.wallet), m.debtOwed ? "negative" : "")}
     <div class="knowledge">${escapeHtml(currentMonthData().card)}</div>
     ${lowStat ? assistantSays(escapeHtml(fillTemplate(LINES.chi_so_thap, { chi_so: PILLARS[lowStat] }))) : ""}
+    ${Object.keys(PILLARS).filter((k) => isLow(k) && LOW_STAT[k]).map((k) => `<div class="knowledge bad">${escapeHtml(LOW_STAT[k].ghi_chu)}</div>`).join("")}
     ${actions}`);
 
   const next = () => goTo(advanceMonth() ? "yearEnd" : "payslip");

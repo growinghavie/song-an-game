@@ -4,7 +4,10 @@
 // ---------- 1. Bảng lương ----------
 function startMonth() {
   const range = RULES.luong[state.salaryTier];
-  const salary = Math.round(randomBetween(range.min, range.max) / range.buoc) * range.buoc;
+  const baseSalary = Math.round(randomBetween(range.min, range.max) / range.buoc) * range.buoc;
+  // Công việc quá thấp: sếp trừ lương
+  const salaryCut = isLow("cong_viec") ? Math.round((baseSalary * LOW_STAT.cong_viec.tru_luong_phan_tram) / 100) : 0;
+  const salary = baseSalary - salaryCut;
 
   // bốc 1 khoản xui rủi (30% cơ hội bốc 2), không lặp trong một lượt chơi
   const pool = DATA.xui_rui.filter((item) => !state.usedBadLuck.includes(item.id));
@@ -16,7 +19,11 @@ function startMonth() {
   badLuck.forEach((item) => state.usedBadLuck.push(item.id));
   const badLuckTotal = sumBy(badLuck, (item) => item.amount);
 
-  state.thisMonth = { month: state.month, salary, badLuck, debtPaid: state.debt, nightBonus: state.nightBonus };
+  state.thisMonth = { month: state.month, salary, salaryCut, badLuck, debtPaid: state.debt, nightBonus: state.nightBonus };
+  // ngủ bù cuối tuần: Sức khỏe hồi lại một chút
+  for (const stat in MONTHLY_RECOVERY) {
+    if (stat in state.stats) state.stats[stat] = clampStat(state.stats[stat] + MONTHLY_RECOVERY[stat]);
+  }
   state.wallet += salary + state.nightBonus - state.debt - badLuckTotal;
   state.totals.income += salary + state.nightBonus;
   state.totals.badLuck += badLuckTotal;
@@ -32,6 +39,7 @@ function applyChoice(choice) {
     if (choice.money > 0) state.totals.income += choice.money;
   }
   state.thisMonth.pillar = choice.pillar;
+  state.totals.pillarPicks[choice.pillar]++;
   state.thisMonth.trap = choice.trap || null;
 }
 
@@ -47,8 +55,29 @@ function applyEventEffects(event) {
 }
 
 // ---------- 4. Hóa đơn viện phí ----------
+/**
+ * Hệ số nhân viện phí của chính người chơi trong tháng này:
+ * chọn Sức khỏe thì bệnh nhẹ hơn (×0,7), Sức khỏe dưới 20 thì nằm viện lâu hơn (×1,3)
+ */
+function costFactorFor(event) {
+  if (event.patient !== "self") return 1;
+  let factor = 1;
+  if (state.thisMonth.pillar === "suc_khoe") factor *= PILLAR_PERKS.suc_khoe.he_so_vien_phi;
+  if (isLow("suc_khoe")) factor *= LOW_STAT.suc_khoe.he_so_vien_phi;
+  return factor;
+}
+
+function scaleCosts(costs, factor) {
+  const scaled = {};
+  for (const key in costs) scaled[key] = Math.round((costs[key] * factor) / 1000) * 1000;
+  return scaled;
+}
+
 /** Trả về { columns, isPrivate, youPay, paid, line, payout, missed } và cập nhật ví, tổng kết */
 function resolveBill(event, route) {
+  // hệ số được chốt một lần lúc vào viện, không đổi khi tải lại trang
+  if (state.thisMonth.costFactor === undefined) state.thisMonth.costFactor = costFactorFor(event);
+  if (state.thisMonth.costFactor !== 1) event = { ...event, costs: scaleCosts(event.costs, state.thisMonth.costFactor) };
   let result;
   if (event.patient === "child") result = childBill(event);
   else if (event.patient === "parent") result = dadBill(event);
@@ -151,8 +180,10 @@ function closeMonth() {
 }
 
 /** Người chơi chọn cách lo khoản nợ: "borrow" (vay ba má) hoặc "nightShift" (làm thêm) */
+const canBorrow = () => !isLow("gia_dinh");
+
 function handleDebt(option) {
-  if (option === "borrow") state.stats.gia_dinh = clampStat(state.stats.gia_dinh - 10);
+  if (option === "borrow" && canBorrow()) state.stats.gia_dinh = clampStat(state.stats.gia_dinh - 10);
   else {
     state.stats.suc_khoe = clampStat(state.stats.suc_khoe - 10);
     state.nightBonus = NIGHT_SHIFT_BONUS;
@@ -168,16 +199,38 @@ function advanceMonth() {
 }
 
 // ---------- 6. Danh hiệu cuối năm ----------
+// Mỗi người nhận 2 thứ: danh hiệu theo cách chơi, và huy hiệu theo chuyện tiền bạc.
+// Điều kiện xét theo thứ tự, gặp cái đầu tiên đúng thì lấy.
+
+/** Trụ cột được chọn nhiều nhất trong năm */
+function favouritePillar() {
+  const picks = state.totals.pillarPicks;
+  return Object.keys(picks).reduce((best, key) => (picks[key] > picks[best] ? key : best));
+}
+
 function pickTitle() {
-  const t = state.totals, s = state.stats, songAn = state.insurance.songAn;
+  const s = state.stats, fav = favouritePillar();
   const earned = {
-    chien_than_ting_ting: t.songAnClaims >= 5,
-    nguoi_lon_tu_lo: songAn && songAn.month === 0 && state.wallet > 0 && !state.debt,
-    con_no_quoc_dan: t.negativeMonths >= 3,
-    dai_gia_vien_phi: t.medical > 15e6,
     workaholic_bo_bot: s.cong_viec >= 80 && s.suc_khoe < 30,
-    con_ngoan: s.gia_dinh >= 80,
+    chua_lanh_nhan: Object.values(s).every((v) => v >= 50),
+    con_ngoan: s.gia_dinh >= 80 && fav === "gia_dinh",
+    thanh_healthy: fav === "suc_khoe" && s.suc_khoe >= 50,
+    nhan_vien_xuat_sac: fav === "cong_viec" && s.cong_viec >= 80,
+    ke_toan_doi_minh: fav === "tien_bac",
+    pin_yeu: s.suc_khoe < 20,
     nguoi_song_sot: true,
   };
   return DATA.danh_hieu.find((title) => earned[title.id]);
+}
+
+function pickMoneyBadge() {
+  const t = state.totals, songAn = state.insurance.songAn;
+  const earned = {
+    chien_than_ting_ting: t.songAnClaims >= 5,
+    nguoi_lon_tu_lo: songAn && state.wallet > 0 && !state.debt,
+    con_no_quoc_dan: t.negativeMonths >= 3,
+    dai_gia_vien_phi: t.medical > 15e6,
+    vi_con_tho: true,
+  };
+  return DATA.huy_hieu_tien.find((badge) => earned[badge.id]);
 }

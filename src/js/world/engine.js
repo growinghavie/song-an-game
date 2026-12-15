@@ -10,6 +10,7 @@ const GOAL_REACHED_DISTANCE = 2.2;
 const world = {
   ready: false,
   firstPerson: true,
+  cameraDistance: 4.5,  // góc nhìn thứ ba: khoảng cách camera sau lưng nhân vật
   preview: false,            // màn tạo nhân vật: camera xoay quanh nhân vật
   yaw: Math.PI, pitch: -0.05,
   position: null,            // vị trí người chơi (THREE.Vector3)
@@ -178,6 +179,20 @@ function checkGoal(time) {
   }
 }
 
+const CAMERA_MAX_DISTANCE = 4.5;
+const CAMERA_MIN_DISTANCE = 0.9;
+
+/** Khoảng cách xa nhất phía sau nhân vật mà chưa chạm tường */
+function cameraDistanceFree() {
+  const { position, yaw } = world;
+  for (let d = 0.5; d <= CAMERA_MAX_DISTANCE; d += 0.25) {
+    if (isBlocked(position.x + Math.sin(yaw) * d, position.z + Math.cos(yaw) * d)) {
+      return Math.max(CAMERA_MIN_DISTANCE, d - 0.4);
+    }
+  }
+  return CAMERA_MAX_DISTANCE;
+}
+
 function updateCamera(dt, moving) {
   const { camera, hero, position } = world;
   let shake = 0;
@@ -197,7 +212,11 @@ function updateCamera(dt, moving) {
     camera.rotation.set(world.pitch, world.yaw, 0);
   } else {
     hero.group.visible = true;
-    camera.position.set(position.x + Math.sin(world.yaw) * 4.5, 3 + shake, position.z + Math.cos(world.yaw) * 4.5);
+    // kéo camera lại gần khi phía sau là tường, để không nhìn xuyên tường hay dí sát mặt tường
+    const target = cameraDistanceFree();
+    world.cameraDistance += (target - world.cameraDistance) * Math.min(1, dt * (target < world.cameraDistance ? 12 : 3));
+    const d = world.cameraDistance;
+    camera.position.set(position.x + Math.sin(world.yaw) * d, 1.9 + d * 0.25 + shake, position.z + Math.cos(world.yaw) * d);
     camera.lookAt(position.x, 1.6, position.z);
   }
 }

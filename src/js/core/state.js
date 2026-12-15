@@ -26,6 +26,7 @@ function createState() {
     totals: {
       income: 0, living: 0, badLuck: 0, medical: 0,
       songAnPaid: 0, songAnClaims: 0, missedSavings: 0, negativeMonths: 0,
+      pillarPicks: { tien_bac: 0, cong_viec: 0, suc_khoe: 0, gia_dinh: 0 },
     },
     usedBadLuck: [],
     thisMonth: {},    // mọi thứ đã xảy ra trong tháng hiện tại

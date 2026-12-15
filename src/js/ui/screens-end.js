@@ -3,6 +3,7 @@
 Screens.yearEnd = () => {
   const t = state.totals;
   const title = pickTitle();
+  const badge = pickMoneyBadge();
   const card = state.insurance.songAn;
   const packageIndex = card ? card.packageIndex : 0;
   const closing = t.songAnPaid > 0
@@ -11,7 +12,8 @@ Screens.yearEnd = () => {
   const finalWallet = state.debt ? `Nợ ${formatVnd(state.debt)}` : formatVnd(state.wallet);
 
   showCard(`<div class="title-card"><div class="muted" style="color:#10201f">Danh hiệu của ${escapeHtml(state.name)}</div>
-      <div class="title-name">${escapeHtml(title.name)}</div><div>${escapeHtml(title.text)}</div></div>
+      <div class="title-name">${escapeHtml(title.name)}</div><div>${escapeHtml(title.text)}</div>
+      <div class="money-badge"><b>${escapeHtml(badge.name)}</b> · ${escapeHtml(badge.text)}</div></div>
     ${moneyRow("Tổng thu cả năm", formatVnd(t.income))}
     ${moneyRow("Chi sinh hoạt", formatVnd(t.living))}
     ${moneyRow("Xui rủi", formatVnd(t.badLuck))}
@@ -32,7 +34,7 @@ Screens.yearEnd = () => {
     <button class="btn secondary" id="again">Chơi lại</button>
     ${DISCLAIMER_HTML}`);
   onClick("#again", startNewGame);
-  onClick("#share", (btn) => { btn.remove(); showShareCard(title); });
+  onClick("#share", (btn) => { btn.remove(); showShareCard(title, badge); });
   onClick("#quiz", () => { state.quiz = { index: 0, score: 0 }; goTo("quiz"); });
 };
 

@@ -26,7 +26,7 @@ function shareHeadline() {
 }
 
 /** Vẽ thẻ chia sẻ, trả về ảnh PNG dạng data URL */
-function createShareImage(title) {
+function createShareImage(title, badge) {
   const { width, height } = SHARE_SIZE;
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -47,7 +47,9 @@ function createShareImage(title) {
   ctx.font = font(800, 92);
   let y = drawWrappedText(ctx, title.name, 110, 270, width - 220, 104);
   ctx.font = font(400, 38);
-  drawWrappedText(ctx, title.text, 110, y + 10, width - 220, 50);
+  y = drawWrappedText(ctx, title.text, 110, y + 10, width - 220, 50);
+  ctx.font = font(700, 36);
+  ctx.fillText(`Huy hiệu: ${badge.name}`, 110, Math.min(y + 30, 550));
 
   // câu chính
   ctx.fillStyle = "#ffffff";
@@ -81,8 +83,8 @@ const SHARE_FILENAME = "mot-nam-di-lam.png";
 const SAVE_HINT = `<p class="muted">Nhấn giữ (điện thoại) hoặc chuột phải (máy tính) vào ảnh để lưu</p>`;
 
 /** Hiện ảnh xem trước và cách lưu ảnh phù hợp với nơi đang mở game */
-async function showShareCard(title) {
-  const url = createShareImage(title);
+async function showShareCard(title, badge) {
+  const url = createShareImage(title, badge);
   const area = $("#share-area");
   area.innerHTML = `<img class="share-preview" src="${url}" alt="Thẻ tổng kết năm của ${escapeHtml(state.name)}">`;
 
