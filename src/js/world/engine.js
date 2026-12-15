@@ -54,10 +54,7 @@ function initWorld() {
     applySkyPreset("clear");
     applyShadows(scene);
     rebuildHero();
-    // ?quality=low|high trên link để ép mức đồ họa (dùng khi thử trên máy yếu)
-    const forced = new URLSearchParams(location.search).get("quality");
-    if (forced in QUALITY) fpsProbe.done = true;
-    setQuality(QUALITY[forced] ? forced : "high");
+    setQuality(initialQuality());
     addEventListener("resize", resizeWorld);
     bindControls(canvas);
 

@@ -13,7 +13,7 @@ const USED = [
   "Hospital", "Building2", "Gem", "Trophy", "Sparkles", "CalendarDays", "ReceiptText", "PartyPopper",
   "Siren", "Baby", "Users", "Lightbulb", "PiggyBank", "Stethoscope", "MapPin", "Play", "RotateCcw",
   "Download", "Gamepad2", "HandCoins", "Clock", "TriangleAlert", "House", "Ban", "Banknote", "Moon",
-  "X", "Zap", "Heart", "Utensils", "Bike", "Plane", "Smile", "Navigation", "Check", "Flame", "Phone",
+  "X", "Eye", "Zap", "Heart", "Utensils", "Bike", "Plane", "Smile", "Navigation", "Check", "Flame", "Phone",
 ];
 
 const toKebab = (name) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([a-zA-Z])([0-9])/g, "$1-$2").toLowerCase();

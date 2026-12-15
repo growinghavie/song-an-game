@@ -10,6 +10,7 @@ const SKY_PRESETS = {
 /** Hai mức đồ họa. Máy yếu tự hạ xuống "low" nếu khung hình bị giật */
 const QUALITY = {
   high: { renderScale: 0.6, shadows: true, shadowMapSize: 1024 },
+  medium: { renderScale: 0.55, shadows: true, shadowMapSize: 512 },   // mặc định trên điện thoại
   low: { renderScale: 0.45, shadows: false, shadowMapSize: 512 },
 };
 
@@ -129,4 +130,14 @@ function watchPerformance(dt) {
   if (fpsProbe.time < 3) return;
   fpsProbe.done = true;
   if (fpsProbe.frames / fpsProbe.time < 28) setQuality("low");
+}
+
+/** Mức đồ họa lúc mở game: điện thoại bắt đầu ở "medium" */
+function initialQuality() {
+  const forced = new URLSearchParams(location.search).get("quality"); // ?quality=low|medium|high để ép mức
+  if (QUALITY[forced]) {
+    fpsProbe.done = true;
+    return forced;
+  }
+  return isTouchDevice() ? "medium" : "high";
 }

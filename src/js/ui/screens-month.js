@@ -23,7 +23,7 @@ Screens.walk = () => {
   showCard(`<span class="tag">Tháng ${month.month}: ${escapeHtml(month.title)}</span>
     <h2>Đi tới ${ZONES[zone].name}</h2>
     <p>Theo mũi tên vàng trên bản đồ. Tới nơi là câu chuyện tháng này bắt đầu.</p>
-    <p class="muted">${isTouchDevice() ? "Chạm giữ màn hình để đi thẳng, kéo để quay." : "W A S D để đi, kéo chuột để nhìn, giữ Shift để chạy."}</p>
+    <p class="muted">${isTouchDevice() ? "Kéo cần tròn bên trái để đi (đẩy hết cỡ là chạy), kéo màn hình để nhìn quanh." : "W A S D để đi, kéo chuột để nhìn, giữ Shift để chạy."}</p>
     <button class="btn secondary" id="teleport">Dịch chuyển nhanh tới ${ZONES[zone].name}</button>`);
   onClick("#teleport", () => { clearWalkGoal(); teleportToZone(zone); goTo("scene"); });
 };

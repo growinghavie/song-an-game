@@ -35,7 +35,8 @@ function celebrate(big = false) {
 function renderHud() {
   const visible = !SCREENS_WITHOUT_HUD.includes(state.screen);
   $("#hud").hidden = !visible;
-  $("#controls-help").hidden = !visible;
+  $("#controls-help").hidden = !visible || isTouchDevice();
+  $("#touch-controls").hidden = !visible || !isTouchDevice() || !world.ready;
   $("#crosshair").hidden = !visible || !world.firstPerson;
   if (!visible) return;
 

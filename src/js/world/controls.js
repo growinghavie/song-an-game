@@ -1,9 +1,66 @@
-// Điều khiển: bàn phím (WASD, mũi tên, Shift, V), kéo chuột để nhìn, chạm giữ để đi trên điện thoại
+// Điều khiển: bàn phím (WASD, mũi tên, Shift, V), kéo chuột để nhìn.
+// Điện thoại: cần điều khiển ảo ở góc trái để đi (đẩy hết cỡ là chạy), kéo màn hình để nhìn, nút mắt để đổi góc nhìn
 
 const pressedKeys = {};
 const MOVE_KEYS = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift"];
 const LOOK_SPEED = { yaw: 0.005, pitch: 0.004, keyTurn: 2.2 };
 const MAX_PITCH = 1.2;
+const JOYSTICK_RADIUS = 46;     // px, bán kính vùng kéo của cần điều khiển
+const JOYSTICK_RUN_AT = 0.9;    // đẩy quá 90% thì chạy
+
+/** Hướng đang đẩy cần điều khiển ảo: x sang phải, y xuống dưới, trong khoảng -1..1 */
+const joystick = { x: 0, y: 0 };
+
+function toggleView() {
+  world.firstPerson = !world.firstPerson;
+  toast(world.firstPerson ? "Góc nhìn thứ nhất" : "Góc nhìn thứ ba");
+  renderHud();
+}
+
+/** Cần điều khiển ảo cho màn hình cảm ứng */
+function bindJoystick() {
+  const base = $("#joystick"), knob = $("#joystick-knob");
+  let pointerId = null, centerX = 0, centerY = 0;
+  const move = (e) => {
+    let dx = e.clientX - centerX, dy = e.clientY - centerY;
+    const length = Math.hypot(dx, dy);
+    if (length > JOYSTICK_RADIUS) { dx *= JOYSTICK_RADIUS / length; dy *= JOYSTICK_RADIUS / length; }
+    knob.style.transform = `translate(${dx}px, ${dy}px)`;
+    joystick.x = dx / JOYSTICK_RADIUS;
+    joystick.y = dy / JOYSTICK_RADIUS;
+  };
+  const release = () => {
+    pointerId = null;
+    joystick.x = joystick.y = 0;
+    knob.style.transform = "";
+    base.classList.remove("active");
+  };
+  base.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    pointerId = e.pointerId;
+    base.setPointerCapture(pointerId);
+    const rect = base.getBoundingClientRect();
+    centerX = rect.left + rect.width / 2;
+    centerY = rect.top + rect.height / 2;
+    base.classList.add("active");
+    move(e);
+  });
+  base.addEventListener("pointermove", (e) => { if (e.pointerId === pointerId) move(e); });
+  base.addEventListener("pointerup", release);
+  base.addEventListener("pointercancel", release);
+  $("#view-toggle").addEventListener("click", toggleView);
+
+  // giữ cần điều khiển ngay phía trên bảng câu chuyện, kể cả khi bảng cao thấp khác nhau
+  const story = $("#story");
+  const place = () => {
+    const sideLayout = innerWidth > innerHeight; // xoay ngang hoặc máy tính bảng: bảng truyện nằm bên phải
+    const top = story.classList.contains("collapsed") || sideLayout ? innerHeight : story.getBoundingClientRect().top;
+    $("#touch-controls").style.bottom = `${Math.max(12, innerHeight - top + 12)}px`;
+  };
+  new ResizeObserver(place).observe(story);
+  addEventListener("resize", place);
+  place();
+}
 
 function bindControls(canvas) {
   let dragging = false, lastX = 0, lastY = 0, holdTimer = null;
@@ -36,12 +93,9 @@ function bindControls(canvas) {
       pressedKeys[key] = true;
       if (key.startsWith("arrow")) e.preventDefault();
     }
-    if (key === "v") {
-      world.firstPerson = !world.firstPerson;
-      toast(world.firstPerson ? "Góc nhìn thứ nhất" : "Góc nhìn thứ ba");
-      renderHud();
-    }
+    if (key === "v") toggleView();
   });
+  if (isTouchDevice()) bindJoystick();
   addEventListener("keyup", (e) => (pressedKeys[e.key.toLowerCase()] = false));
   addEventListener("blur", () => { for (const key in pressedKeys) pressedKeys[key] = false; });
 }
@@ -56,5 +110,8 @@ function readMoveInput(dt) {
   if (pressedKeys.arrowleft) world.yaw += dt * LOOK_SPEED.keyTurn;
   if (pressedKeys.arrowright) world.yaw -= dt * LOOK_SPEED.keyTurn;
   if (world.touchForward) forward += world.touchForward;
-  return { forward, strafe, running: !!pressedKeys.shift };
+  forward -= joystick.y;
+  strafe += joystick.x;
+  const pushedHard = Math.hypot(joystick.x, joystick.y) > JOYSTICK_RUN_AT;
+  return { forward, strafe, running: !!pressedKeys.shift || pushedHard };
 }
