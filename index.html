@@ -3722,11 +3722,36 @@ function createShareImage(title) {
   return canvas.toDataURL("image/png");
 }
 
-/** Hiện ảnh xem trước và nút tải về ngay dưới màn tổng kết */
-function showShareCard(title) {
+const SHARE_FILENAME = "mot-nam-di-lam.png";
+const SAVE_HINT = `<p class="muted">Nhấn giữ (điện thoại) hoặc chuột phải (máy tính) vào ảnh để lưu</p>`;
+
+/** Hiện ảnh xem trước và cách lưu ảnh phù hợp với nơi đang mở game */
+async function showShareCard(title) {
   const url = createShareImage(title);
-  $("#share-area").innerHTML = `<img class="share-preview" src="${url}" alt="Thẻ tổng kết năm của ${escapeHtml(state.name)}">
-    <a class="btn" href="${url}" download="mot-nam-di-lam.png">Tải ảnh về máy</a>`;
+  const area = $("#share-area");
+  area.innerHTML = `<img class="share-preview" src="${url}" alt="Thẻ tổng kết năm của ${escapeHtml(state.name)}">`;
+
+  // Mở file trực tiếp hoặc trên GitHub Pages: link tải bình thường
+  if (!window.claude || typeof window.claude.use !== "function") {
+    area.insertAdjacentHTML("beforeend", `<a class="btn" href="${url}" download="${SHARE_FILENAME}">Tải ảnh về máy</a>`);
+    return;
+  }
+
+  // Mở trong trang artifact của Claude: phải lưu qua capability "downloads"
+  const downloads = await window.claude.use("downloads").catch(() => null);
+  if (!downloads) {
+    area.insertAdjacentHTML("beforeend", SAVE_HINT);
+    return;
+  }
+  area.insertAdjacentHTML("beforeend", `<button class="btn" id="save-share">Tải ảnh về máy</button><div id="save-status"></div>`);
+  onClick("#save-share", async () => {
+    try {
+      const data = await (await fetch(url)).blob();
+      await downloads.save({ filename: SHARE_FILENAME, data });
+    } catch {
+      $("#save-status").innerHTML = SAVE_HINT;
+    }
+  });
 }
 </script>
   <script>
