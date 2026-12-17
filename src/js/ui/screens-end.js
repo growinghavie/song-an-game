@@ -31,64 +31,8 @@ Screens.yearEnd = () => {
     <button class="btn secondary" id="share">Lưu thẻ tổng kết để khoe</button>
     <div id="share-area"></div>
     <a class="btn" href="${PRODUCT_URL}" target="_blank" rel="noopener">Xem phí Song An<small>Mở trang sản phẩm trên techcombank.com</small></a>
-    <button class="btn secondary" id="quiz">Mini game: Song An có trả không?</button>
     <button class="btn secondary" id="again">Chơi lại</button>
     ${DISCLAIMER_HTML}`);
   onClick("#again", startNewGame);
   onClick("#share", (btn) => { btn.remove(); showShareCard(title, badge); });
-  onClick("#quiz", () => { state.quiz = { index: 0, score: 0, order: pickQuizQuestions() }; goTo("quiz"); });
 };
-
-/** Bốc ngẫu nhiên vài câu trong kho mini game, mỗi lần chơi một bộ khác */
-function pickQuizQuestions() {
-  const order = DATA.mini_game.map((_, i) => i).sort(() => Math.random() - 0.5);
-  return order.slice(0, RULES.mini_game_so_cau);
-}
-
-Screens.quiz = () => {
-  const questions = state.quiz.order.map((i) => DATA.mini_game[i]);
-  const { index, score } = state.quiz;
-
-  if (index >= questions.length) {
-    showCard(`<h2>Bạn đúng ${score}/${questions.length} câu</h2>
-      <p>${score >= 4 ? "Hiểu Song An còn hơn cả chị An." : "Chơi lại một vòng là thuộc bài liền."}</p>
-      <button class="btn" id="back">Về màn tổng kết</button>`);
-    return onClick("#back", () => goTo("yearEnd"));
-  }
-
-  const q = questions[index];
-  showCard(`<span class="tag">Câu ${index + 1}/${questions.length}</span>
-    <div class="swipe-card" id="swipe-card"><h2>${escapeHtml(q.q)}</h2>
-      <div class="swipe-hint muted" id="swipe-hint"><span>← Quẹt trái: Không trả</span><span>Quẹt phải: Có trả →</span></div></div>
-    <div id="quiz-result"></div>
-    <button class="btn" data-answer="yes">Có trả</button>
-    <button class="btn secondary" data-answer="no">Không trả</button>`);
-
-  const answer = (saysYes) => {
-    if (!$("[data-answer]")) return; // đã trả lời rồi
-    const correct = saysYes === q.a;
-    if (correct) state.quiz.score++;
-    $$("[data-answer]").forEach((b) => b.remove());
-    $("#swipe-hint").remove();
-    $("#quiz-result").innerHTML = `<div class="${correct ? "payout" : "knowledge"}">${correct ? "Chuẩn!" : "Chưa đúng."} ${escapeHtml(q.giai_thich)}</div>
-      <button class="btn" id="next-question">Câu tiếp</button>`;
-    onClick("#next-question", () => { state.quiz.index++; goTo("quiz"); });
-  };
-  onClick("[data-answer]", (btn) => answer(btn.dataset.answer === "yes"));
-  bindSwipe($("#swipe-card"), answer);
-};
-
-/** Quẹt thẻ sang phải (true) hoặc trái (false), quá 80px thì tính là trả lời */
-function bindSwipe(card, onSwipe) {
-  let startX = null;
-  card.addEventListener("pointerdown", (e) => { startX = e.clientX; card.setPointerCapture(e.pointerId); });
-  card.addEventListener("pointermove", (e) => {
-    if (startX !== null) card.style.transform = `translateX(${e.clientX - startX}px) rotate(${(e.clientX - startX) / 30}deg)`;
-  });
-  card.addEventListener("pointerup", (e) => {
-    const dx = e.clientX - startX;
-    startX = null;
-    card.style.transform = "";
-    if (Math.abs(dx) > 80) onSwipe(dx > 0);
-  });
-}

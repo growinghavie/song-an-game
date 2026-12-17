@@ -1,19 +1,20 @@
 /* Màu, chữ và các thành phần cơ bản dùng chung */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;   /* popup là kính sáng nên luôn dùng chữ đen, kể cả khi máy bật chế độ tối */
   --bg: light-dark(#0f3b3a, #071f1e);
   --card: light-dark(#ffffff, #132a29);
   --ink: light-dark(#10201f, #eef6f4);
   --mute: light-dark(#5b6d6b, #9fb4b0);
   --line: light-dark(#e3ebe9, #24403e);
   --soft: light-dark(#f3f7f6, #0d2221);
-  --accent: #ff5a3c;
+  --accent: #1a8cff;   /* xanh dương Song An: màu chủ đạo, đổi ở đây */
+  --danger: #e5484d;   /* đỏ cho số tiền âm, cảnh báo */
   --sun: #ffd23f;
   --ok: #17a673;
   --panel: rgba(10, 30, 29, .86);
 }
 :root[data-theme=light] { color-scheme: light; }
-:root[data-theme=dark] { color-scheme: dark; }
+:root[data-theme=dark] { color-scheme: light; }
 
 * { box-sizing: border-box; min-width: 0; }
 body {
@@ -33,7 +34,7 @@ input, select {
   border-radius: 12px; border: 1.5px solid var(--line); background: var(--soft); color: var(--ink);
 }
 .muted { color: var(--mute); font-size: 14px; }
-.negative { color: var(--accent); }
+.negative { color: var(--danger); }
 .positive { color: var(--ok); }
 
 @media (prefers-reduced-motion: reduce) {

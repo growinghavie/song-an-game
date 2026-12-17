@@ -5,10 +5,19 @@ const NPC_TALK_DISTANCE = 2.2, NPC_TALK_COOLDOWN = 12;
 const GOAL_REACHED_DISTANCE = 2.2;
 
 /** Trạng thái của thế giới 3D (không lưu vào trình duyệt) */
+const OVERVIEW_HEIGHT_RATIO = 0.85;            // camera cao = 0,85 lần khoảng cách: nhìn chéo xuống khoảng 40 độ
+const ZOOM_RANGE = { min: 5, max: 16, start: 10 }; // lăn chuột hoặc chụm hai ngón để phóng to, thu nhỏ
+const CUTAWAY_RADIUS = 15;                     // ẩn trần, mái, tầng trên trong bán kính này quanh nhân vật
+
 const world = {
   ready: false,
-  firstPerson: true,         // góc nhìn thứ nhất, phím V để đổi sang thứ ba
-  cameraDistance: 4.5,  // góc nhìn thứ ba: khoảng cách camera sau lưng nhân vật
+  action: null,    // động tác nhân vật đang diễn, xem actions.js
+  cutscene: null,  // cảnh diễn đang chạy, xem cutscene.js
+  slowmo: 0,       // còn bao nhiêu giây chậm hình
+  highSlabs: [],   // trần, mái, tầng trên: { mesh, center, radius }, điền bởi applyShadows
+  firstPerson: false,        // mặc định nhìn toàn cảnh từ trên cao, phím V hoặc nút mắt để đổi sang góc nhìn thứ nhất
+  zoom: ZOOM_RANGE.start,
+  cameraDistance: ZOOM_RANGE.start,  // khoảng cách camera hiện tại, trượt dần về world.zoom
   preview: false,            // màn tạo nhân vật: camera xoay quanh nhân vật
   yaw: Math.PI, pitch: -0.05,
   position: null,            // vị trí người chơi (THREE.Vector3)
@@ -37,11 +46,14 @@ function initWorld() {
 
     buildStreet(kit);
     buildHome(kit);
+    buildPets(kit);
     buildOffice(kit);
     buildHospital(kit);
+    buildPrivateHospital(kit);
     buildMall(kit);
     buildCountryside(kit);
     buildAmbient(kit);
+    buildDetails(kit);   // sau ambient vì dùng chung danh sách xe chạy
 
     const start = ZONES.nha.outside;
     Object.assign(world, {
@@ -53,6 +65,7 @@ function initWorld() {
 
     applySkyPreset("clear");
     applyShadows(scene);
+    initOccluders();
     rebuildHero();
     setQuality(initialQuality());
     addEventListener("resize", resizeWorld);
@@ -80,6 +93,13 @@ function resizeWorld() {
   const scale = QUALITY[world.quality || "high"].renderScale; // vẽ ở độ phân giải thấp rồi phóng to cho ra chất pixel
   world.renderer.setSize(Math.round(innerWidth * scale), Math.round(innerHeight * scale), false);
   world.camera.aspect = innerWidth / innerHeight;
+  // điện thoại cầm dọc: popup che nửa dưới, nên đẩy khung hình lên để nhân vật nằm ở khoảng 1/3 phía trên
+  if (innerHeight > innerWidth) {
+    const extra = world.cutscene ? 0.12 : 0.4;   // lúc diễn không có popup: nhân vật về giữa
+    world.camera.setViewOffset(innerWidth, innerHeight * (1 + extra), 0, innerHeight * extra, innerWidth, innerHeight);
+  } else {
+    world.camera.clearViewOffset();
+  }
   world.camera.updateProjectionMatrix();
 }
 
@@ -92,20 +112,38 @@ function isBlocked(x, z) {
 // ---------- mỗi khung hình ----------
 function updateWorld(dt, time) {
   if (!world.hero) return;
+  world.time = time;
   const moving = moveHero(dt);
+  updateAction(dt);
+  updateCutscene(dt);
+  if (world.slowmo > 0) world.slowmo -= dt;
   followWithKid(dt, time);
   updateAmbient(dt, time);
   letNpcsTalk(time);
+  updatePets(dt, time);
   checkGoal(time);
   updateCamera(dt, moving);
+  updateCutaway();
+  updateOcclusion(dt);
   updateLighting();
   world.renderer.render(world.scene, world.camera);
 }
 
 function moveHero(dt) {
   const hero = world.hero;
-  const { forward, strafe, running } = readMoveInput(dt);
+  const input = readMoveInput(dt);
+  const locked = actionLocksMovement();             // đang diễn động tác thì đứng yên
+  const forward = locked ? 0 : input.forward, strafe = locked ? 0 : input.strafe, running = input.running;
   let moving = false;
+
+  if ((forward || strafe) && world.autoWalk) stopAutoWalk();      // tự cầm joystick thì thôi tự chạy
+  if (!locked && !world.preview && stepAutoWalk(dt)) {
+    moving = true;
+    world.walkPhase += dt * 15;
+    hero.group.position.set(world.position.x, Math.abs(Math.sin(world.walkPhase)) * 0.06, world.position.z);
+    animateWalk(hero, Math.sin(world.walkPhase) * 0.65, dt);
+    return true;
+  }
 
   if ((forward || strafe) && !world.preview) {
     const sin = Math.sin(world.yaw), cos = Math.cos(world.yaw);
@@ -152,8 +190,12 @@ function letNpcsTalk(time) {
     const distance = Math.hypot(world.position.x - npc.x, world.position.z - npc.z);
     if (distance < NPC_TALK_DISTANCE && time - npc.lastTalk > NPC_TALK_COOLDOWN) {
       npc.lastTalk = time;
+      npc.waveUntil = time + 2.2;                   // vẫy tay chào khi nói
       toast(npc.line);
     }
+    const waving = time < (npc.waveUntil || 0);
+    npc.person.rightArm.rotation.x = waving ? -2.6 : 0;
+    npc.person.rightArm.rotation.z = waving ? Math.sin(time * 10) * 0.35 : 0;
   });
 }
 
@@ -191,6 +233,16 @@ function cameraDistanceFree() {
   return CAMERA_MAX_DISTANCE;
 }
 
+/** Ẩn trần, mái, tầng trên quanh nhân vật khi nhìn toàn cảnh, như nhà búp bê mở nắp */
+function updateCutaway() {
+  const show = world.firstPerson || world.preview;
+  const r2 = CUTAWAY_RADIUS * CUTAWAY_RADIUS;
+  for (const slab of world.highSlabs) {
+    const dx = slab.center.x - world.position.x, dz = slab.center.z - world.position.z;
+    slab.mesh.visible = show || dx * dx + dz * dz > r2 + slab.radius * slab.radius;
+  }
+}
+
 function updateCamera(dt, moving) {
   const { camera, hero, position } = world;
   let shake = 0;
@@ -199,8 +251,9 @@ function updateCamera(dt, moving) {
   if (world.preview) {
     // màn tạo nhân vật: xoay quanh nhân vật
     world.yaw += dt * 0.4;
-    camera.position.set(position.x + Math.sin(world.yaw) * 4.2, 1.9, position.z + Math.cos(world.yaw) * 4.2);
-    camera.lookAt(position.x, 1.5, position.z);
+    // nhìn hơi cao hơn đầu để nhân vật nằm giữa khoảng trống giữa HUD và bảng tạo nhân vật
+    camera.position.set(position.x + Math.sin(world.yaw) * 7.5, 2.6, position.z + Math.cos(world.yaw) * 7.5);
+    camera.lookAt(position.x, innerHeight > innerWidth ? 2.4 : 1.4, position.z);
     hero.group.visible = true;
     hero.group.rotation.y = 0;
   } else if (world.firstPerson) {
@@ -209,12 +262,11 @@ function updateCamera(dt, moving) {
     camera.position.set(position.x, hero.eyeHeight + (moving ? Math.sin(world.walkPhase * 2) * 0.04 : 0) + shake, position.z);
     camera.rotation.set(world.pitch, world.yaw, 0);
   } else {
+    // góc nhìn toàn cảnh: camera bay cao phía sau, nhìn chéo xuống; trần và mái gần nhân vật được ẩn (xem updateCutaway)
     hero.group.visible = true;
-    // kéo camera lại gần khi phía sau là tường, để không nhìn xuyên tường hay dí sát mặt tường
-    const target = cameraDistanceFree();
-    world.cameraDistance += (target - world.cameraDistance) * Math.min(1, dt * (target < world.cameraDistance ? 12 : 3));
+    world.cameraDistance += (world.zoom - world.cameraDistance) * Math.min(1, dt * 6);
     const d = world.cameraDistance;
-    camera.position.set(position.x + Math.sin(world.yaw) * d, 1.9 + d * 0.25 + shake, position.z + Math.cos(world.yaw) * d);
-    camera.lookAt(position.x, 1.6, position.z);
+    camera.position.set(position.x + Math.sin(world.yaw) * d, 1 + d * OVERVIEW_HEIGHT_RATIO + shake, position.z + Math.cos(world.yaw) * d);
+    camera.lookAt(position.x, 1, position.z);
   }
 }

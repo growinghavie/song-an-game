@@ -3,8 +3,9 @@
 
 // ---------- 1. Bảng lương ----------
 function startMonth() {
-  const range = RULES.luong[state.salaryTier];
-  const baseSalary = Math.round(randomBetween(range.min, range.max) / range.buoc) * range.buoc;
+  // lương tự điền, mỗi tháng dao động một chút (thưởng, OT, trừ phép)
+  const { dao_dong_phan_tram: swing, buoc: step } = RULES.luong;
+  const baseSalary = Math.round((state.salary * (1 + randomBetween(-swing, swing) / 100)) / step) * step;
   // Công việc quá thấp: sếp trừ lương
   const salaryCut = isLow("cong_viec") ? Math.round((baseSalary * LOW_STAT.cong_viec.tru_luong_phan_tram) / 100) : 0;
   const salary = baseSalary - salaryCut;
@@ -40,8 +41,10 @@ function applyChoice(choice) {
     if (choice.money > 0) state.totals.income += choice.money;
   }
   state.thisMonth.pillar = choice.pillar;
+  state.thisMonth.night = !!choice.night;
   state.totals.pillarPicks[choice.pillar]++;
   state.thisMonth.trap = choice.trap || null;
+  state.thisMonth.choiceEvent = choice.event ? { id: choice.event, text: choice.event_text || null } : null;
 }
 
 // ---------- 3. Biến cố: trừ chỉ số, trụ cột đã chọn giúp giảm thiệt hại ----------

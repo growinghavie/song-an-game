@@ -136,3 +136,4 @@ button, .chip, .btn { touch-action: manipulation; }
   /* xoay ngang: nút đổi góc nhìn đứng ngay trên cần điều khiển, phần giữa màn hình để trống cho thông báo */
   #touch-controls { right: auto; flex-direction: column-reverse; align-items: center; gap: 10px; }
 }
+@media (min-width: 821px) { #controls-help { left: 150px; } }

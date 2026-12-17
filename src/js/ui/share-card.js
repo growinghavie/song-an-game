@@ -69,7 +69,7 @@ function createShareImage(title, badge) {
   });
 
   // chân thẻ
-  ctx.fillStyle = "#ff5a3c";
+  ctx.fillStyle = "#38bdf8";
   ctx.font = font(800, 44);
   ctx.fillText("Một năm đi làm", 80, height - 130);
   ctx.fillStyle = "#9fb3b1";

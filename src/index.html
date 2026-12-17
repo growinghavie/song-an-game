@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0f3b3a">
+  <meta name="theme-color" content="#0b4f8f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Một năm đi làm</title>
   <meta name="claude:search" content="Game nhập vai 3D mô phỏng một năm đi làm của nhân viên Marketing, khoảng 5 phút. Người chơi chọn bối cảnh, mức lương, đi qua 12 tháng biến cố hài hước, xem bảng lương, hóa đơn viện phí BHYT và bảo hiểm sức khỏe Song An, rồi nhận danh hiệu cuối năm. Thành phố 3D đồ họa retro có nhà với bếp và phòng ngủ, văn phòng có đồng nghiệp, mall giải trí, quê nhà mái ngói có ba má, bệnh viện có phòng khám, X-quang, phẫu thuật. Bản demo học tập.">
@@ -19,13 +19,15 @@
   <canvas id="world-canvas" aria-label="Thành phố 3D: nhà, công ty, mall giải trí, quê và bệnh viện"></canvas>
   <div id="vignette"></div>
   <div id="hurt-flash"></div>
+  <div id="fx-layer" aria-hidden="true"></div>
+  <button id="cutscene-skip" aria-label="Chạm để tua nhanh">Chạm để tua ▸▸</button>
   <div id="crosshair"></div>
   <div id="toast" role="status"></div>
   <div id="touch-controls" hidden>
     <div id="joystick" aria-label="Cần điều khiển: kéo để đi"><div id="joystick-knob"></div></div>
     <button id="view-toggle" aria-label="Đổi góc nhìn"></button>
   </div>
-  <div id="controls-help">W A S D: đi · Kéo chuột: nhìn · ← →: xoay · Shift: chạy · V: đổi góc nhìn</div>
+  <div id="controls-help">W A S D hoặc cần tròn: đi · Kéo chuột: xoay · Lăn chuột: phóng to · V: đổi góc nhìn</div>
 
   <!-- HUD: ví tiền, tháng, chỉ số -->
   <header id="hud" hidden>
@@ -46,6 +48,9 @@
   </div>
 
   <!-- Bảng bảo hiểm -->
+  <!-- Popup vật phẩm: thẻ bảo hiểm, hóa đơn (item-popup.js) -->
+  <div id="item-popup" class="item-popup" hidden></div>
+
   <div id="insurance-sheet" role="dialog" aria-modal="true"><div class="card" id="insurance-content"></div></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -69,10 +74,18 @@
   <script src="js/world/buildings/home.js"></script>
   <script src="js/world/buildings/office.js"></script>
   <script src="js/world/buildings/hospital.js"></script>
+  <script src="js/world/buildings/private-hospital.js"></script>
+  <script src="js/world/pets.js"></script>
+  <script src="js/world/autowalk.js"></script>
   <script src="js/world/buildings/mall.js"></script>
   <script src="js/world/buildings/countryside.js"></script>
   <script src="js/world/ambient.js"></script>
+  <script src="js/world/details.js"></script>
   <script src="js/world/lighting.js"></script>
+  <script src="js/world/occlusion.js"></script>
+  <script src="js/world/actions.js"></script>
+  <script src="js/world/fx.js"></script>
+  <script src="js/world/cutscene.js"></script>
   <script src="js/world/controls.js"></script>
   <script src="js/world/engine.js"></script>
   <script src="js/world/sync.js"></script>
@@ -80,6 +93,7 @@
   <!-- Giao diện -->
   <script src="js/ui/icons.js"></script>
   <script src="js/ui/dom.js"></script>
+  <script src="js/ui/item-popup.js"></script>
   <script src="js/ui/insurance-panel.js"></script>
   <script src="js/ui/navigation.js"></script>
   <script src="js/ui/screens-setup.js"></script>

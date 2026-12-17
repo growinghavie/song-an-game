@@ -98,6 +98,15 @@ function updateAmbient(dt, time) {
     if (bike.position.x < MAP_BOUNDS.minX) bike.position.x = MAP_BOUNDS.maxX + 2;
   });
 
+  // người đi bộ trên vỉa hè (dựng trong buildings/details.js)
+  (refs.walkers || []).forEach((walker) => {
+    walker.group.visible = !world.preview;   // màn tạo nhân vật: dọn vỉa hè cho khỏi che nhân vật
+    walker.group.position.x += walker.speed * dt;
+    if (walker.group.position.x > 44) walker.group.position.x = -70;
+    if (walker.group.position.x < -70) walker.group.position.x = 44;
+    animateWalk(walker, Math.sin(time * 7 + walker.phase) * 0.6, dt);
+  });
+
   refs.clouds.forEach((cloud) => {
     cloud.position.x += dt * 0.8;
     if (cloud.position.x > 80) cloud.position.x = -100;

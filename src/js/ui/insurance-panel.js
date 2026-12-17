@@ -79,6 +79,12 @@ function afterPurchase(message) {
   renderInsurancePanel(message);
 }
 
+/** Đóng bảng bảo hiểm, cho thẻ vừa mua nảy lên giữa màn hình, tiền bay khỏi ví */
+function showPurchasePopup(cardHtml, price, glow = "blue") {
+  $("#insurance-sheet").classList.remove("open");
+  showItemPopup({ title: "Mua thành công!", itemHtml: cardHtml, caption: `Phí ${formatVnd(price)}/năm đã trừ vào ví`, button: "Tuyệt", glow });
+}
+
 function bindInsurancePanel() {
   $("#hud-insurance").onclick = openInsurancePanel;
   $("#insurance-sheet").addEventListener("click", (e) => {
@@ -87,11 +93,14 @@ function bindInsurancePanel() {
     if (t.id === "sound-toggle") return (soundOn = t.checked);
     if (t.dataset.buySongAn != null) {
       const index = Number(t.dataset.buySongAn);
+      const price = premiumFor(state.age, index);
       buySongAn(index);
       afterPurchase("Đã mua Song An " + SONG_AN_PACKAGES[index].name);
+      showPurchasePopup(songAnCardHtml(index), price);
     } else if (t.hasAttribute("data-buy-toan-dien")) {
       buyToanDien();
       afterPurchase("Đã mua Thẻ Toàn Diện");
+      showPurchasePopup(toanDienCardHtml(), TOAN_DIEN.fee, "purple");
     } else if (t.hasAttribute("data-buy-dad")) {
       buySongAnForDad();
       afterPurchase("Đã mua Song An cho ba");

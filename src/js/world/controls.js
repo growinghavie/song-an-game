@@ -13,7 +13,7 @@ const joystick = { x: 0, y: 0 };
 
 function toggleView() {
   world.firstPerson = !world.firstPerson;
-  toast(world.firstPerson ? "Góc nhìn thứ nhất" : "Góc nhìn thứ ba");
+  toast(world.firstPerson ? "Góc nhìn thứ nhất" : "Nhìn toàn cảnh");
   renderHud();
 }
 
@@ -65,9 +65,10 @@ function bindJoystick() {
 function bindControls(canvas) {
   let dragging = false, lastX = 0, lastY = 0, holdTimer = null;
 
+  let downX = 0, downY = 0;
   canvas.addEventListener("pointerdown", (e) => {
     dragging = true;
-    lastX = e.clientX; lastY = e.clientY;
+    lastX = downX = e.clientX; lastY = downY = e.clientY;
     canvas.setPointerCapture(e.pointerId);
     // trên màn hình cảm ứng: chạm giữ 0,35 giây để đi thẳng
     if (e.pointerType === "touch") holdTimer = setTimeout(() => (world.touchForward = 1), 350);
@@ -79,11 +80,15 @@ function bindControls(canvas) {
     lastX = e.clientX; lastY = e.clientY;
     if (Math.abs(dx) + Math.abs(dy) > 3) clearTimeout(holdTimer);
     world.yaw -= dx * LOOK_SPEED.yaw;
-    world.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, world.pitch - dy * LOOK_SPEED.pitch));
+    if (world.firstPerson) world.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, world.pitch - dy * LOOK_SPEED.pitch));
   });
 
   const release = () => { dragging = false; clearTimeout(holdTimer); world.touchForward = 0; };
-  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointerup", (e) => {
+    // chạm nhẹ (không kéo): thử vuốt ve thú cưng
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 8) tapPets(e.clientX, e.clientY);
+    release();
+  });
   canvas.addEventListener("pointercancel", release);
 
   addEventListener("keydown", (e) => {
@@ -95,7 +100,36 @@ function bindControls(canvas) {
     }
     if (key === "v") toggleView();
   });
-  if (isTouchDevice()) bindJoystick();
+  bindJoystick(); // hiện trên cả máy tính lẫn điện thoại
+  // lăn chuột để phóng to, thu nhỏ khi nhìn toàn cảnh
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    world.zoom = Math.max(ZOOM_RANGE.min, Math.min(ZOOM_RANGE.max, world.zoom + Math.sign(e.deltaY) * 1.2));
+  }, { passive: false });
+  // hai ngón tay chụm/mở để thu nhỏ, phóng to trên điện thoại
+  const touches = new Map();
+  let pinchStart = 0, zoomStart = 0;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch") return;
+    touches.set(e.pointerId, e);
+    if (touches.size === 2) {
+      const [a, b] = [...touches.values()];
+      pinchStart = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      zoomStart = world.zoom;
+    }
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!touches.has(e.pointerId)) return;
+    touches.set(e.pointerId, e);
+    if (touches.size === 2 && pinchStart) {
+      const [a, b] = [...touches.values()];
+      const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      world.zoom = Math.max(ZOOM_RANGE.min, Math.min(ZOOM_RANGE.max, (zoomStart * pinchStart) / distance));
+    }
+  });
+  const dropTouch = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinchStart = 0; };
+  canvas.addEventListener("pointerup", dropTouch);
+  canvas.addEventListener("pointercancel", dropTouch);
   addEventListener("keyup", (e) => (pressedKeys[e.key.toLowerCase()] = false));
   addEventListener("blur", () => { for (const key in pressedKeys) pressedKeys[key] = false; });
 }

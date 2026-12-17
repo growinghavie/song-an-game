@@ -11,7 +11,8 @@ function createState() {
     gender: GENDER.MALE,
     age: 26,
     company: COMPANIES[0],
-    salaryTier: "12",
+    salary: RULES.luong.mac_dinh,
+    look: {},                         // màu da, tóc, áo, quần người chơi chọn (để trống = màu mặc định)   // lương người chơi tự điền (đồng/tháng)
     name: "",
     // tiến độ
     month: 0,
@@ -30,7 +31,6 @@ function createState() {
     },
     usedBadLuck: [],
     thisMonth: {},    // mọi thứ đã xảy ra trong tháng hiện tại
-    quiz: { index: 0, score: 0 },
   };
 }
 
@@ -44,5 +44,5 @@ function loadSavedState() {
 
 /** Có lượt chơi dở để chơi tiếp không */
 function canResume(saved) {
-  return !!(saved && saved.screen && !["intro", "yearEnd", "quiz"].includes(saved.screen));
+  return !!(saved && saved.screen && !["intro", "yearEnd"].includes(saved.screen));
 }

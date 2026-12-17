@@ -5,6 +5,7 @@ const SKY_PRESETS = {
   clear: { top: 0x3f8fd8, horizon: 0xcde8f4, sun: 0xfff0d2, sunIntensity: 0.8, hemi: 0.6 },
   rainy: { top: 0x55636c, horizon: 0x9fadb5, sun: 0xc9d3dc, sunIntensity: 0.35, hemi: 0.75 },
   sunset: { top: 0x5b6fc0, horizon: 0xffc08a, sun: 0xffb27a, sunIntensity: 0.85, hemi: 0.6 },
+  night: { top: 0x050b1f, horizon: 0x1b2850, sun: 0x8fa8ff, sunIntensity: 0.12, hemi: 0.28 },   // làm thâu đêm
 };
 
 /** Hai mức đồ họa. Máy yếu tự hạ xuống "low" nếu khung hình bị giật */
@@ -89,10 +90,15 @@ function applyShadows(object) {
   object.traverse((child) => {
     if (!child.isMesh || child === world.lighting?.skyDome) return;
     child.receiveShadow = true;
-    if (child.geometry.type === "PlaneGeometry") return (child.castShadow = false);
+    if (child.geometry.type === "PlaneGeometry" || child.material.transparent) return (child.castShadow = false); // sàn, kính
     bounds.setFromObject(child);
     const isHighSlab = bounds.min.y > 2.6 && Math.max(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z) > 4;
     child.castShadow = !isHighSlab;
+    if (isHighSlab) {
+      const center = bounds.getCenter(new world.T.Vector3());
+      const radius = Math.max(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z) / 2;
+      world.highSlabs.push({ mesh: child, center, radius });
+    }
   });
 }
 

@@ -11,5 +11,7 @@ document.addEventListener("click", (e) => {
   const close = e.target.closest(".assistant-close");
   if (close) close.closest(".assistant").remove();
 });
+// chạm bất kỳ đâu trong lúc nhân vật diễn = tua nhanh
+$("#cutscene-skip").onclick = skipCutscene;
 initWorld();
 goTo("intro");

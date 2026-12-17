@@ -18,6 +18,12 @@ function eventsFor(month) {
 function eventFor(month) {
   const events = eventsFor(month);
   const m = state.thisMonth;
+  // biến cố đi theo lựa chọn: leo thang thì té thang, ăn lẩu thì đau bụng
+  if (m && m.month === month.month && m.choiceEvent) {
+    const all = [month.event, ...(month.events_extra || []), month.event_da_co_con, ...(month.events_da_co_con_extra || [])].filter(Boolean);
+    const linked = all.find((e) => e.id === m.choiceEvent.id);
+    if (linked) return m.choiceEvent.text ? { ...linked, text: m.choiceEvent.text } : linked;
+  }
   if (!m || m.month !== month.month || m.trap) return events[0];
   return events[m.eventIndex] || events[0];
 }

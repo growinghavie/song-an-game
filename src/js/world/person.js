@@ -8,10 +8,11 @@ function createPerson(T, mat, options) {
   const senior = age >= 46;
 
   const colors = {
-    skin: 0xf1c19d,
+    // options.skin/shirt/pants/hair: màu người chơi chọn ở màn tạo nhân vật; tuổi cao thì tóc bạc dù chọn màu gì
+    skin: options.skin || 0xf1c19d,
     shirt: options.shirt || (kid ? 0xffd23f : female ? 0xff5a3c : 0x1f7a8c),
-    pants: kid ? 0x1f7a8c : female ? 0x10201f : 0x2b3a4a,
-    hair: senior ? 0xc9c9c9 : middleAged ? 0x3a2a20 : 0x10201f,
+    pants: options.pants || (kid ? 0x1f7a8c : female ? 0x10201f : 0x2b3a4a),
+    hair: senior ? 0xc9c9c9 : options.hair || (middleAged ? 0x3a2a20 : 0x10201f),
   };
 
   const group = new T.Group();
